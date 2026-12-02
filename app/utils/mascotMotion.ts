@@ -22,8 +22,21 @@ const PUMP: Pose = { 'arm_L.z': 80, 'forearm_L.z': 100, 'head.z': 12 }
 const CHEER: Pose = { 'arm_L.z': 85, 'forearm_L.z': 80, 'arm_R.z': -85, 'forearm_R.z': -80, 'bend': 12 }
 const POINT: Pose = { 'arm_R.z': -125, 'arm_L.z': 25, 'torso.z': 5, 'head.z': -8 }
 const DAB: Pose = { 'arm_L.z': 95, 'arm_R.z': -30, 'torso.z': -8, 'head.z': 15 }
+const WAVE: Pose = { 'arm_L.z': 100, 'forearm_L.z': 55, 'hand_L.y': 30, 'open': 1 }
 const DANCE = [GROOVE, GROOVE_BACK, GROOVE, GROOVE_BACK, PUMP, CHEER, CHEER, POINT, DAB]
 const REST: Pose = {}
+// Undoes the artwork's slight arm and hand angles, so both arms hang straight down.
+const HANG: Pose = { 'arm_R.z': 10, 'arm_L.z': -2, 'hand_R.y': -20, 'hand_R.z': 10, 'hand_L.y': -35, 'hand_L.z': -10 }
+// Points at the viewer instead of off to the side like the dance move, with the index finger out.
+const POINT_AT: Pose = {
+  ...HANG,
+  'arm_R.x': -65,
+  'arm_R.z': 18,
+  'forearm_R.x': -25,
+  'finger_R2.z': -30,
+  'finger_R2_tip.z': -60
+}
+export const NAMED_POSES: Record<string, Pose> = { rest: HANG, wave: WAVE, point: POINT_AT, cheer: CHEER }
 const dance = (t: number, pose: Pose) => {
   const beat = Math.floor(t / DANCE_BEAT)
   const from = DANCE[beat - 1] ?? REST

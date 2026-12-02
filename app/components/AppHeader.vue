@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from '@nuxt/ui'
+import { useClipboard } from '@vueuse/core'
+import type { ContextMenuItem, NavigationMenuItem } from '@nuxt/ui'
 
 const { isActive } = useNavActive()
 const localePath = useLocalePath()
@@ -21,6 +22,14 @@ onBeforeUnmount(() => {
 })
 
 const { t } = useI18n()
+const toast = useToast()
+const { copy } = useClipboard()
+
+async function copyLogoSvg() {
+  const svg = await $fetch<string>('/assets/brand/logo-light.svg')
+  copy(svg)
+  toast.add({ title: t('header.logoMenu.copied'), icon: 'i-lucide-check-circle' })
+}
 
 // Docs exist in English only, so their link stays unlocalized.
 const baseItems: { labelKey: string, to: string, localized?: boolean }[] = [
@@ -29,6 +38,11 @@ const baseItems: { labelKey: string, to: string, localized?: boolean }[] = [
   { labelKey: 'header.nav.updates', to: '/updates' },
   { labelKey: 'header.nav.docs', to: '/docs', localized: false }
 ]
+
+const logoMenu = computed<ContextMenuItem[]>(() => [
+  { label: t('header.logoMenu.copySvg'), icon: 'i-lucide-copy', onSelect: copyLogoSvg },
+  { label: t('header.logoMenu.brand'), icon: 'i-lucide-palette', to: localePath('/brand') }
+])
 
 const items = computed<NavigationMenuItem[]>(() =>
   baseItems.map((item) => {
@@ -62,12 +76,14 @@ const items = computed<NavigationMenuItem[]>(() =>
     }"
   >
     <template #left>
-      <NuxtLinkLocale
-        to="/"
-        class="flex items-center"
-      >
-        <AppLogo class="w-auto shrink-0" />
-      </NuxtLinkLocale>
+      <UContextMenu :items="logoMenu">
+        <NuxtLinkLocale
+          to="/"
+          class="flex items-center"
+        >
+          <AppLogo class="w-auto shrink-0" />
+        </NuxtLinkLocale>
+      </UContextMenu>
       <AppReleasePill class="max-sm:hidden" />
     </template>
 

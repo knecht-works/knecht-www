@@ -165,11 +165,13 @@ export default defineNuxtConfig({
         '/updates/rss.xml',
         '/impressum',
         '/datenschutz',
+        '/brand',
         '/de',
         '/de/updates',
         '/de/updates/rss.xml',
         '/de/impressum',
-        '/de/datenschutz'
+        '/de/datenschutz',
+        '/de/brand'
       ]
     }
   },

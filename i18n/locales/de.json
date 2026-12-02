@@ -13,6 +13,11 @@
       "docs": "Docs"
     },
     "cta": "Beta-Tester werden",
+    "logoMenu": {
+      "copySvg": "SVG Logo Kopieren",
+      "copied": "In Die Zwischenablage Kopiert",
+      "brand": "Markenmaterial"
+    },
     "search": "Suche"
   },
   "hero": {
@@ -452,7 +457,8 @@
       "allUpdates": "Alle Updates",
       "feedback": "Feedback geben",
       "imprint": "Impressum",
-      "privacy": "Datenschutz"
+      "privacy": "Datenschutz",
+      "brand": "Markenmaterial"
     },
     "copyright": "© {year} Knecht Works"
   },
@@ -507,5 +513,50 @@
   },
   "pages": {
     "updatedAt": "Zuletzt aktualisiert"
+  },
+  "brand": {
+    "title": "Markenmaterial",
+    "description": "Logos und die Bildmarke für Presse, Integrationen und überall sonst, wo auf Knecht verwiesen wird.",
+    "groups": {
+      "logo": {
+        "title": "Logo",
+        "description": "Die vollständige Wortmarke mit Bildmarke."
+      },
+      "mark": {
+        "title": "Bildmarke",
+        "description": "Die Bildmarke allein und auf einer Kachel, für wenig Platz, App-Icons und Avatare."
+      }
+    },
+    "variant": {
+      "dark": "Dunkel",
+      "light": "Hell",
+      "darkTile": "Dunkel, mit Hintergrund",
+      "lightTile": "Hell, mit Hintergrund"
+    },
+    "download": {
+      "svg": "SVG",
+      "png": "PNG"
+    },
+    "poses": {
+      "title": "Pose",
+      "rest": "Ruhe",
+      "wave": "Winken",
+      "point": "Zeigen",
+      "cheer": "Jubeln",
+      "export": "Als PNG herunterladen"
+    },
+    "look": {
+      "body": "Körper",
+      "head": "Kopf",
+      "headHint": "Ziehen zum Umschauen",
+      "turn": "Drehung",
+      "tilt": "Neigung",
+      "orbitHint": "Ziehen zum Drehen",
+      "light": "Licht",
+      "lightHint": "Ziehen zum Verschieben",
+      "angle": "Richtung",
+      "height": "Höhe",
+      "reset": "Zurücksetzen"
+    }
   }
 }

@@ -13,6 +13,11 @@
       "docs": "Docs"
     },
     "cta": "Become a Beta Tester",
+    "logoMenu": {
+      "copySvg": "Copy SVG Logo",
+      "copied": "Copied to Clipboard",
+      "brand": "Brand Assets"
+    },
     "search": "Search"
   },
   "hero": {
@@ -452,7 +457,8 @@
       "allUpdates": "All Updates",
       "feedback": "Give Feedback",
       "imprint": "Legal Notice",
-      "privacy": "Privacy Policy"
+      "privacy": "Privacy Policy",
+      "brand": "Brand Assets"
     },
     "copyright": "© {year} Knecht Works"
   },
@@ -507,5 +513,50 @@
   },
   "pages": {
     "updatedAt": "Last updated"
+  },
+  "brand": {
+    "title": "Brand Assets",
+    "description": "Logos and the mark for press, integrations, and anywhere else you need to reference Knecht.",
+    "groups": {
+      "logo": {
+        "title": "Logo",
+        "description": "The full wordmark with the mark."
+      },
+      "mark": {
+        "title": "Mark",
+        "description": "The mark on its own and on a solid tile, for small spaces, app icons, and avatars."
+      }
+    },
+    "variant": {
+      "dark": "Dark",
+      "light": "Light",
+      "darkTile": "Dark, on Background",
+      "lightTile": "Light, on Background"
+    },
+    "download": {
+      "svg": "SVG",
+      "png": "PNG"
+    },
+    "poses": {
+      "title": "Pose",
+      "rest": "Rest",
+      "wave": "Wave",
+      "point": "Point",
+      "cheer": "Cheer",
+      "export": "Download PNG"
+    },
+    "look": {
+      "body": "Body",
+      "head": "Head",
+      "headHint": "Drag to look around",
+      "turn": "Turn",
+      "tilt": "Tilt",
+      "orbitHint": "Drag to Turn",
+      "light": "Light",
+      "lightHint": "Drag to move the light",
+      "angle": "Angle",
+      "height": "Height",
+      "reset": "Reset"
+    }
   }
 }
