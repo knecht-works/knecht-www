@@ -19,7 +19,7 @@ export const addToPose = (pose: Pose, key: string, value: number) => {
 const GROOVE: Pose = { 'arm_R.z': -75, 'forearm_R.z': -35, 'arm_L.z': 45, 'torso.z': 6, 'head.z': -6 }
 const GROOVE_BACK: Pose = { 'arm_L.z': 75, 'forearm_L.z': 35, 'arm_R.z': -45, 'torso.z': -6, 'head.z': 6 }
 const PUMP: Pose = { 'arm_L.z': 80, 'forearm_L.z': 100, 'head.z': 12 }
-const CHEER: Pose = { 'arm_L.z': 135, 'forearm_L.z': 20, 'arm_R.z': -135, 'forearm_R.z': -20, 'bend': 12 }
+const CHEER: Pose = { 'arm_L.z': 85, 'forearm_L.z': 80, 'arm_R.z': -85, 'forearm_R.z': -80, 'bend': 12 }
 const POINT: Pose = { 'arm_R.z': -125, 'arm_L.z': 25, 'torso.z': 5, 'head.z': -8 }
 const DAB: Pose = { 'arm_L.z': 95, 'arm_R.z': -30, 'torso.z': -8, 'head.z': 15 }
 const DANCE = [GROOVE, GROOVE_BACK, GROOVE, GROOVE_BACK, PUMP, CHEER, CHEER, POINT, DAB]
