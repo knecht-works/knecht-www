@@ -20,6 +20,7 @@ OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 PIVOTS = {}
 WIDEN = 1
+ELBOW_EASE = 24  # px the elbow seam takes to step between its two heights
 
 COLORS = {
     'green': '#B7F8A2',
@@ -225,32 +226,101 @@ def cutter(x0, x1, d0, d1, y0, y1):
     return obj
 
 
-def carve(obj, tool):
+def boolean(obj, tool, operation):
     obj.modifiers.clear()
     mod = obj.modifiers.new('cut', 'BOOLEAN')
-    mod.operation = 'DIFFERENCE'
+    mod.operation = operation
     mod.solver = 'EXACT'
     mod.object = tool
     bpy.context.view_layer.update()
     mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    mat = obj.data.materials[0].name
     obj.modifiers.clear()
     obj.data = mesh
+
+
+def carve(obj, tool, operation='DIFFERENCE'):
+    mat = obj.data.materials[0].name
+    boolean(obj, tool, operation)
     obj.data.materials.clear()
     finish(obj, mat)
+
+
+def roller(y, d, r):
+    """Cylinder along x around (y, d), wider than the whole robot."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=96, radius1=r * S, radius2=r * S, depth=10)
+    mesh = bpy.data.meshes.new('roller')
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new('roller', mesh)
+    obj.rotation_euler.y = math.radians(90)
+    obj.location = world(CX, y, d)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def hinged(name, make, knee, radius, parents):
+    """Splits a leg at a knee that rolls: the thigh ends in a round cap around the knee axis and
+    the shin top hollows to match it, so bending slides one along the other without a gap."""
+    _, y, d = knee
+    lower = cutter(-999, 999, -999, 999, y, 2000)
+    cap = roller(y, d, radius)
+    boolean(lower, cap, 'DIFFERENCE')
+    for part, parent, operation in (('upper', parents[0], 'DIFFERENCE'), ('lower', parents[1], 'INTERSECT')):
+        carve(make(f'{name}_{part}', parent), lower, operation)
+    bpy.data.objects.remove(cap)
+    bpy.data.objects.remove(lower)
+
+
+def ease(v, at):
+    return 0.5 - 0.5 * math.cos(math.pi * min(1, max(0, (v - at) / ELBOW_EASE + 0.5)))
+
+
+def step_cutter(x0, x1, d0, d1, step, y_far):
+    """Block over x0..x1 and d0..d1 between y_far and a seam at y_back behind d = at_d. In front
+    of it the seam eases from y0 to y1 around x = at_x, `step` being (at_x, y0, y1, at_d, y_back)."""
+    at_x, y0, y1, at_d, y_back = step
+    around = lambda lo, hi, at: [lo] + [at + ELBOW_EASE * (i / 24 - 0.5) for i in range(25)] + [hi]
+    xs, ds = around(x0, x1, at_x), around(d0, d1, at_d)
+    seam = lambda x, d: y_back + (y0 + (y1 - y0) * ease(x, at_x) - y_back) * ease(d, at_d)
+    bm = bmesh.new()
+    top = [[bm.verts.new(world(x, seam(x, d), d)) for d in ds] for x in xs]
+    bottom = [[bm.verts.new(world(x, y_far, d)) for d in ds] for x in xs]
+    nx, nd = len(xs), len(ds)
+    for grid in (top, bottom):
+        for a in range(nx - 1):
+            for b in range(nd - 1):
+                bm.faces.new((grid[a][b], grid[a + 1][b], grid[a + 1][b + 1], grid[a][b + 1]))
+    rim = [(a, 0) for a in range(nx)] + [(nx - 1, b) for b in range(1, nd)]
+    rim += [(a, nd - 1) for a in range(nx - 2, -1, -1)] + [(0, b) for b in range(nd - 2, 0, -1)]
+    for k in range(len(rim)):
+        (a, b), (c, e) = rim[k], rim[(k + 1) % len(rim)]
+        bm.faces.new((top[a][b], top[c][e], bottom[c][e], bottom[a][b]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new('cutter')
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new('cutter', mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
 
 
 def segmented(name, make, regions, parents, mirror):
     """Splits a limb into an upper and a lower part along a stepped seam.
     `regions` is [(x0, x1, d0, d1, seam_y), ...], rectangles in the top view
-    that together cover the limb."""
+    that together cover the limb. `seam_y` may also be a `step_cutter` step for a seam with eased steps."""
     for part, parent in zip(('upper', 'lower'), parents):
         obj = make(f'{name}_{part}', parent)
         for x0, x1, d0, d1, seam in regions:
             if mirror:
                 x0, x1 = 2 * CX - x1, 2 * CX - x0
             box = (x0 - 0.5, x1 + 0.5, d0 - 0.5, d1 + 0.5)
-            tool = cutter(*box, seam, 2000) if part == 'upper' else cutter(*box, -1000, seam)
+            if isinstance(seam, tuple):
+                at_x, y0, y1, at_d, y_back = seam
+                step = (2 * CX - at_x, y1, y0, at_d, y_back) if mirror else seam
+                tool = step_cutter(*box, step, 2000 if part == 'upper' else -1000)
+            else:
+                tool = cutter(*box, seam, 2000) if part == 'upper' else cutter(*box, -1000, seam)
             carve(obj, tool)
             bpy.data.objects.remove(tool)
 
@@ -316,8 +386,8 @@ def build():
         segmented(
             f'arm_{s}',
             lambda n, p: rbox(n, (126, 190, 355, 680, -53, 15), (33.9, 33.9, 14, 14), 30, 'X', 'green', p, mirror),
-            [(-999, 999, -999, -35, 528), (170, 999, -35, 999, 528), (-999, 170, -35, 999, 548)] if mirror
-            else [(-999, 999, -999, -35, 528), (-999, 148, -35, 999, 528), (148, 999, -35, 999, 548)],
+            [(-999, 999, -999, 999, (170, 548, 528, -35, 528))] if mirror
+            else [(-999, 999, -999, 999, (148, 528, 548, -35, 528))],
             (arm, forearm),
             mirror,
         )
@@ -344,15 +414,17 @@ def build():
         digit(f'thumb_{s}', (162, 690, 10), 14, ((27, 24, 21, 10), (22, 22, 19, 45)))
 
         rbox(f'hip_joint_{s}', (252, 274, 650, 690, -20, 20), 19.9, 3, 'X', 'joint', pelvis, mirror)
+        # The cap meets the front and back at 800 and reaches 825 on the sides, like the sheet's seam.
+        knee = (flip(233), 779, -1)
         leg = empty(f'leg_{s}', flip(233), 670, 0, pelvis)
-        shin = empty(f'shin_{s}', flip(233), 812, 0, leg)
+        shin = empty(f'shin_{s}', *knee, leg)
         foot = empty(f'foot_{s}', flip(233), 950, -10, shin)
-        segmented(
+        hinged(
             f'leg_{s}',
             lambda n, p: rbox(n, (198, 260, 645, 940, -42, 40), (26, 26, 10, 10), 30, 'X', 'green', p, mirror),
-            [(-999, 999, 32, 999, 800), (-999, 999, -999, 32, 825)],
+            knee,
+            46,
             (leg, shin),
-            mirror,
         )
         rbox(f'ankle_{s}', (207, 259, 940, 973, -45, -6), 10, 8, 'X', 'joint', foot, mirror)
         shoe = egg(f'foot_{s}', flip(233), 962, 20, (48, 70, 28, 40, 20), 'green', foot)
