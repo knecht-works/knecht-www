@@ -59,6 +59,9 @@ const celebrate = async () => {
     return
   }
 
+  // Mirrored like the model, so the light falls on it from the same side as in the hero.
+  mascot.setLight(45, 40)
+
   const applyPose = createPoser(mascot.joints)
   const yaw = mascot.joints.head!.rotation.y * 180 / Math.PI
   mascot.setSize(box.clientWidth, box.clientHeight)

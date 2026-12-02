@@ -71,6 +71,8 @@ onMounted(async () => {
     return
   }
 
+  mascot.setLight(-45, 40)
+
   const head = mascot.joints.head!
   const applyPose = createPoser(mascot.joints)
   const bodyYaw = mascot.joints.mascot!.rotation.y / DEG

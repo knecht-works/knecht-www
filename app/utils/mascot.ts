@@ -1,8 +1,11 @@
 import {
   Camera,
+  DepthTexture,
   GLSL3,
+  Matrix4,
   Mesh,
   NearestFilter,
+  OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
   RawShaderMaterial,
@@ -26,17 +29,8 @@ const PALETTE: Record<string, [string, string]> = {
   glint: ['#FCC46E', '#FCC46E'],
   black: ['#000000', '#000000']
 }
-type Lighting = { light: Vector3, threshold: number }
-// From the upper right, where the hero background glows.
-const BODY: Lighting = { light: new Vector3(0.35, 0.8, 0.5).normalize(), threshold: 0.1 }
-// The head turns with the cursor. Lit from straight above, only its underside is shaded,
-// so no flat face switches tone while it moves.
-const HEAD: Lighting = { light: new Vector3(0, 1, 0), threshold: -0.5 }
-// Arms and legs swing and bend. Only faces that point steeply down are shaded, so a limb
-// keeps its tone through the whole move.
-const LIMB: Lighting = { light: new Vector3(0, 1, 0), threshold: -0.8 }
 // Parts that sit in permanent shadow: they always take the shade tone of their material.
-const OCCLUDED = ['head_lining', 'yoke']
+const OCCLUDED = ['head_lining']
 const MAX_RADIUS = 20
 
 // The canvas is larger than the artwork box so a raised arm or a turned head is not clipped.
@@ -54,34 +48,64 @@ const REST_POSE: Record<string, [number, number, number]> = {
   hand_L: [0, 35, 10]
 }
 
-const partMaterial = (lit: string, shade: string, id: number, { light, threshold }: Lighting, occluded: boolean) => new RawShaderMaterial({
+type Shared = { uLight: IUniform<Vector3>, uShadowPass: IUniform<number>, uShadowMap: IUniform, uShadowIds: IUniform, uShadowMatrix: IUniform<Matrix4> }
+
+const partMaterial = (lit: string, shade: string, id: number, occluded: boolean, shared: Shared) => new RawShaderMaterial({
   glslVersion: GLSL3,
   uniforms: {
     uLit: { value: rgb(lit) },
     uShade: { value: rgb(shade) },
-    uLight: { value: light },
-    uThreshold: { value: threshold },
     uOccluded: { value: occluded ? 1 : 0 },
-    uId: { value: id / 255 }
+    uId: { value: id / 255 },
+    ...shared
   },
   vertexShader: `
     in vec3 position; in vec3 normal;
     uniform mat4 modelMatrix; uniform mat4 modelViewMatrix; uniform mat4 projectionMatrix;
-    out vec3 vNormal;
+    out vec3 vNormal; out vec3 vWorld;
     void main() {
       vNormal = mat3(modelMatrix) * normal;
+      vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`,
   fragmentShader: `
     precision highp float;
-    uniform vec3 uLit; uniform vec3 uShade; uniform vec3 uLight; uniform float uThreshold; uniform float uOccluded; uniform float uId;
-    in vec3 vNormal;
+    uniform vec3 uLit; uniform vec3 uShade; uniform vec3 uLight; uniform float uOccluded; uniform float uId;
+    uniform float uShadowPass; uniform sampler2D uShadowMap; uniform sampler2D uShadowIds; uniform mat4 uShadowMatrix;
+    in vec3 vNormal; in vec3 vWorld;
     layout(location = 0) out vec4 oColor;
     layout(location = 1) out vec4 oId;
     void main() {
-      float d = dot(normalize(vNormal), uLight) - uThreshold;
-      float w = fwidth(d) * 0.75;
-      float lit = smoothstep(-w, w, d);
+      if (uShadowPass > 0.5) {
+        oColor = vec4(uId, 0.0, 0.0, 1.0);
+        return;
+      }
+      vec3 n = normalize(vNormal);
+      float d = dot(n, uLight);
+      // A flat face has the same d everywhere, so a hairline band would flip the whole face at
+      // once while the head turns. On flat faces the band fades it across a few degrees instead,
+      // curved bevels keep a crisp edge.
+      float b = mix(0.08, fwidth(d) * 0.75, smoothstep(0.0, 0.02, length(fwidth(n))));
+      // A middle tone for light that only grazes a face, so two faces a few degrees apart
+      // do not land on opposite ends of the palette.
+      float lit = 0.5 * smoothstep(-b, b, d) + 0.5 * smoothstep(0.35 - b, 0.35 + b, d);
+      // Pushed out along the normal, further the more the light grazes the face, so the kernel
+      // below does not reach into a neighbouring part that sits flush with this one.
+      vec4 p = uShadowMatrix * vec4(vWorld + n * (0.03 + 0.12 * (1.0 - clamp(dot(n, uLight), 0.0, 1.0))), 1.0);
+      vec3 s = p.xyz * 0.5 + 0.5;
+      // A wide kernel, so light leaking through a thin gap between parts does not show as a sliver.
+      vec2 texel = 3.0 / vec2(textureSize(uShadowMap, 0));
+      float sun = 0.0;
+      for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) {
+        vec2 at = s.xy + vec2(x, y) * texel;
+        // Every part is convex, so only another part can block its light. Skipping its own
+        // depth keeps rounded edges from blotching themselves.
+        bool self = abs(texture(uShadowIds, at).r - uId) < 0.002;
+        sun += self ? 1.0 : step(s.z - 0.002, texture(uShadowMap, at).r);
+      }
+      // Cast shadows stop at the middle tone, so a straight shadow edge from the boxy head
+      // does not cut a lit face into hard light and dark halves.
+      lit = min(lit, mix(0.5, 1.0, smoothstep(0.4, 0.6, sun / 25.0)));
       oColor = vec4(mix(uShade, uLit, lit * (1.0 - uOccluded)), 1.0);
       oId = vec4(uId, 0.0, 0.0, 1.0);
     }`
@@ -101,23 +125,12 @@ const pass = (uniforms: Record<string, IUniform>, body: string) => new RawShader
     ${body}`
 })
 
-// A bent knee exposes the thigh's cut end, which would show as a dark stripe above the seam.
-const THIGH: Lighting = { light: new Vector3(0, 1, 0), threshold: -2 }
-
-const lighting = (o: Object3D) => {
-  if (o.name.startsWith('head_')) return HEAD
-  if (/^leg_._upper/.test(o.name)) return THIGH
-  for (let p = o.parent; p; p = p.parent) {
-    if (p.name.startsWith('arm_') || p.name.startsWith('leg_')) return LIMB
-  }
-  return BODY
-}
-
 /** `mirrored` turns the rest pose to face right instead of left. */
 export async function createMascot(canvas: HTMLCanvasElement, url: string, mirrored = false) {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
   const joints: Record<string, Object3D> = {}
   const ids = new Map<string, number>()
+  const shared: Shared = { uLight: { value: new Vector3() }, uShadowPass: { value: 0 }, uShadowMap: { value: null }, uShadowIds: { value: null }, uShadowMatrix: { value: new Matrix4() } }
   gltf.scene.traverse((o) => {
     if (!(o instanceof Mesh)) {
       joints[o.name] = o
@@ -127,7 +140,7 @@ export async function createMascot(canvas: HTMLCanvasElement, url: string, mirro
     const key = o.name.split('__')[0]!
     if (!ids.has(key)) ids.set(key, ids.size + 1)
     const [lit, shade] = PALETTE[(o.material as Material).name]!
-    o.material = partMaterial(lit, shade, ids.get(key)!, lighting(o), OCCLUDED.includes(key))
+    o.material = partMaterial(lit, shade, ids.get(key)!, OCCLUDED.includes(key), shared)
   })
   for (const [name, [x, y, z]] of Object.entries(REST_POSE)) {
     if (mirrored) {
@@ -153,7 +166,8 @@ export async function createMascot(canvas: HTMLCanvasElement, url: string, mirro
   canvas.style.left = `${-BLEED.left * 100}%`
   canvas.style.width = `${(1 + BLEED.left + BLEED.right) * 100}%`
   canvas.style.height = `${(1 + BLEED.top) * 100}%`
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false })
+  // preserveDrawingBuffer lets callers screenshot the canvas (e.g. toDataURL) after render().
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, preserveDrawingBuffer: true })
   renderer.setClearColor(0x000000, 0)
   const target = (options?: RenderTargetOptions) => new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter, ...options })
   const parts = target({ count: 2 })
@@ -211,6 +225,17 @@ export async function createMascot(canvas: HTMLCanvasElement, url: string, mirro
       oColor = sum / float(uScale * uScale);
     }`)
 
+  const SHADOW_SIZE = 2048
+  // Covers the mascot with raised arms and a turned head, centered on its middle.
+  const SHADOW_CENTER = new Vector3(0, 5, 0)
+  const SHADOW_RADIUS = 7
+  const shadowMap = new WebGLRenderTarget(SHADOW_SIZE, SHADOW_SIZE, {
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+    depthTexture: new DepthTexture(SHADOW_SIZE, SHADOW_SIZE)
+  })
+  const shadowCamera = new OrthographicCamera(-SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_RADIUS, -SHADOW_RADIUS, 0, SHADOW_RADIUS * 4)
+
   const quad = new Mesh(new PlaneGeometry(2, 2), edgePass)
   quad.frustumCulled = false
   const flatCamera = new Camera()
@@ -220,17 +245,29 @@ export async function createMascot(canvas: HTMLCanvasElement, url: string, mirro
     renderer.render(quad, flatCamera)
   }
 
+  /** `azimuth` degrees from the camera towards screen right, `elevation` degrees above the horizon. */
+  const setLight = (azimuth: number, elevation: number) => {
+    const direction = shared.uLight.value.setFromSphericalCoords(1, (90 - elevation) * DEG, azimuth * DEG)
+    shadowCamera.position.copy(direction).multiplyScalar(SHADOW_RADIUS * 2).add(SHADOW_CENTER)
+    // Straight from above, lookAt has no defined roll with the default up vector.
+    shadowCamera.up.set(0, elevation > 89 ? 0 : 1, elevation > 89 ? -1 : 0)
+    shadowCamera.lookAt(SHADOW_CENTER)
+    shadowCamera.updateMatrixWorld()
+  }
+  setLight(0, 45)
+
   return {
     joints,
+    setLight,
     /** `width` and `height` are the CSS size of the artwork box, without the bleed. */
-    setSize(width: number, height: number) {
+    setSize(width: number, height: number, dpr = Math.min(window.devicePixelRatio || 1, 2)) {
       const w = Math.round(width * (1 + BLEED.left + BLEED.right))
       const h = Math.round(height * (1 + BLEED.top))
       camera.setViewOffset(width, height, -BLEED.left * width, height - h, w, h)
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       renderer.setPixelRatio(dpr)
       renderer.setSize(w, h, false)
-      const scale = dpr >= 2 ? 2 : 3
+      // Fewer samples for a large export, so no target outgrows what every GPU can allocate.
+      const scale = Math.max(1, Math.min(dpr >= 2 ? 2 : 3, Math.floor(4096 / (Math.max(w, h) * dpr))))
       supersample.value = scale
       for (const t of targets) t.setSize(w * dpr * scale, h * dpr * scale)
       texel.value.set(1 / (w * dpr * scale), 1 / (h * dpr * scale))
@@ -241,6 +278,15 @@ export async function createMascot(canvas: HTMLCanvasElement, url: string, mirro
     render() {
       // A hidden box has no size, and drawing into empty targets logs a WebGL error.
       if (!parts.width || !parts.height) return
+      // Unbound while drawing, a texture cannot be sampled and written in the same pass.
+      shared.uShadowMap.value = shared.uShadowIds.value = null
+      shared.uShadowPass.value = 1
+      renderer.setRenderTarget(shadowMap)
+      renderer.render(scene, shadowCamera)
+      shared.uShadowPass.value = 0
+      shared.uShadowMap.value = shadowMap.depthTexture
+      shared.uShadowIds.value = shadowMap.texture
+      shared.uShadowMatrix.value.multiplyMatrices(shadowCamera.projectionMatrix, shadowCamera.matrixWorldInverse)
       renderer.setRenderTarget(parts)
       renderer.render(scene, camera)
       run(edgePass, edges)
@@ -250,6 +296,7 @@ export async function createMascot(canvas: HTMLCanvasElement, url: string, mirro
     },
     dispose() {
       for (const t of targets) t.dispose()
+      shadowMap.dispose()
       renderer.dispose()
     }
   }
