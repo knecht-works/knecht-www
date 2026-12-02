@@ -97,11 +97,11 @@ const results = computed(() => resultMeta.map(item => ({
           </div>
 
           <img
-            :src="'/assets/mascotLeft.svg'"
+            src="/assets/mascotFlow.webp"
             alt=""
             aria-hidden="true"
-            width="654"
-            height="1199"
+            width="321"
+            height="624"
             loading="lazy"
             class="drop-shadow-mascot hidden h-52 w-auto shrink-0 select-none sm:block lg:hidden xl:block"
           >
