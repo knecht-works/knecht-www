@@ -290,6 +290,17 @@ export default defineNuxtConfig({
     security: { renderTimeout: 120_000 }
   },
 
+  schemaOrg: {
+    identity: {
+      type: 'Organization',
+      name: 'Knecht',
+      logo: '/favicon/web-app-manifest-512x512.png',
+      sameAs: [
+        'https://github.com/knecht-works'
+      ]
+    }
+  },
+
   sitemap: {
     sources: ['/api/__sitemap__/urls']
   }
