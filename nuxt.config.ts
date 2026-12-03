@@ -296,7 +296,10 @@ export default defineNuxtConfig({
       name: 'Knecht',
       logo: '/favicon/web-app-manifest-512x512.png',
       sameAs: [
-        'https://github.com/knecht-works'
+        'https://github.com/knecht-works',
+        'https://x.com/knechtWorks',
+        'https://www.linkedin.com/company/knecht-works',
+        'https://dev-null.sh/@knecht-works'
       ]
     }
   },
