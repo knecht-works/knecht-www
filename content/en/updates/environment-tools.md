@@ -1,5 +1,5 @@
 ---
-title: Mailpit, Adminer and Other Tools in Each Run
+title: Mailpit, Adminer and Other DDEV Tools in Each Run
 date: 2026-10-05
 tag: Dashboard
 description: Mailpit, Adminer and other web tools from the DDEV environment now open directly from the run.

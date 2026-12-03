@@ -73,8 +73,8 @@ const issueUrl = computed(() =>
 )
 
 useSeoMeta({
-  title: page.value.title,
-  description: page.value.description
+  title: page.value.seo.title,
+  description: page.value.seo.description
 })
 
 defineOgImage('Knecht', {

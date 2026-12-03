@@ -1,5 +1,5 @@
 ---
-title: Mailpit, Adminer und andere Tools im Run
+title: Mailpit, Adminer und andere DDEV-Tools im Run
 date: 2026-10-05
 tag: Dashboard
 description: Mailpit, Adminer und andere Web-Tools aus der DDEV-Umgebung öffnen sich jetzt direkt aus dem Run.

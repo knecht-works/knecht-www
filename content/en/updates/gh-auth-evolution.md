@@ -1,5 +1,5 @@
 ---
-title: GitHub Auth Evolution
+title: "GitHub Auth: From OAuth Token to GitHub App"
 date: 2026-07-06
 tag: Security
 description: A deep dive into the GitHub connection of Knecht. Why an OAuth token is not enough, what a GitHub App does differently, and why we had to build the access control ourselves in the end.
