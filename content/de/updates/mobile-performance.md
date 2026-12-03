@@ -1,5 +1,5 @@
 ---
-title: Von 5 Sekunden auf unter 0,5
+title: "CSS-Blur am Handy: Von 5 Sekunden auf unter 0,5"
 date: 2026-06-12
 tag: Performance
 description: Ein Deep Dive, warum CSS-Blur einer der teuersten Effekte im Browser ist und wie ein einziger Filter die Landingpage am Handy ausgebremst hat.
