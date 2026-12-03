@@ -11,5 +11,8 @@ export const useUpdates = () => {
   const { updates, locale } = useContentCollections()
 
   return useAsyncData(`updates-index-${locale.value}`, () =>
-    queryCollection(updates.value).order('date', 'DESC').all())
+    queryCollection(updates.value)
+      .select('id', 'path', 'title', 'description', 'date', 'tag')
+      .order('date', 'DESC')
+      .all())
 }
