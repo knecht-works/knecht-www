@@ -61,6 +61,21 @@ onMounted(async () => {
     cleanup()
   })
 
+  // The mascot column is hidden below md, so three.js and the model only load
+  // once the window is wide enough to show it.
+  const md = window.matchMedia('(min-width: 48rem)')
+  if (!md.matches) {
+    await new Promise<void>((resolve) => {
+      const onChange = () => {
+        if (!md.matches) return
+        md.removeEventListener('change', onChange)
+        resolve()
+      }
+      md.addEventListener('change', onChange)
+      cleanup = () => md.removeEventListener('change', onChange)
+    })
+  }
+
   // Imported on demand so three.js stays out of the entry bundle.
   const mascot = await import('~/utils/mascot')
     .then(m => m.createMascot(canvas, '/assets/mascot.glb'))

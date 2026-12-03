@@ -32,6 +32,17 @@ const tabs = computed(() => tabMeta.map(tab => ({ ...tab, label: t(tab.labelKey)
 
 const activeId = ref(tabMeta[0]!.id)
 const activeTab = computed(() => tabs.value.find(tab => tab.id === activeId.value) ?? tabs.value[0]!)
+
+// The stacked screenshots all count as in view for lazy loading, so the inactive
+// ones stay display:none until the page has loaded to keep them out of the LCP.
+const pageLoaded = ref(false)
+const markLoaded = () => {
+  pageLoaded.value = true
+}
+onMounted(() => {
+  if (document.readyState === 'complete') markLoaded()
+  else window.addEventListener('load', markLoaded, { once: true })
+})
 </script>
 
 <template>
@@ -102,7 +113,10 @@ const activeTab = computed(() => tabs.value.find(tab => tab.id === activeId.valu
               quality="100"
               loading="lazy"
               class="absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 ease-out"
-              :class="tab.id === activeId ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+              :class="[
+                tab.id === activeId ? 'opacity-100' : 'opacity-0 pointer-events-none',
+                { hidden: !pageLoaded && tab.id !== activeId }
+              ]"
             />
           </div>
         </AppBrowserFrame>

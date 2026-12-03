@@ -190,6 +190,19 @@ export default defineNuxtConfig({
     }
   },
 
+  hooks: {
+    // three.js is only needed for the desktop mascot, so phones should not prefetch it.
+    'build:manifest': (manifest) => {
+      for (const [key, chunk] of Object.entries(manifest)) {
+        if (!key.includes('utils/mascot')) continue
+        chunk.prefetch = false
+        for (const dep of chunk.imports ?? []) {
+          if (manifest[dep]) manifest[dep].prefetch = false
+        }
+      }
+    }
+  },
+
   eslint: {
     config: {
       stylistic: {
