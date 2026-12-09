@@ -186,7 +186,8 @@
       "projects": "Projekte",
       "detail": "Projekt-Detail",
       "workflow": "Workflow-Editor",
-      "sessions": "Sessions"
+      "sessions": "Sessions",
+      "health": "Health"
     },
     "imageAlt": "Knecht {label} Vorschau",
     "browserAction": "Vorschau"

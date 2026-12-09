@@ -21,6 +21,12 @@ const tabMeta = [
     url: '/projekte/search-homepage/sessions'
   },
   {
+    id: 'health',
+    labelKey: 'demo.tabs.health',
+    image: '/assets/health.png',
+    url: '/projekte/search-homepage/health'
+  },
+  {
     id: 'workflow',
     labelKey: 'demo.tabs.workflow',
     image: '/assets/workflow.png',
