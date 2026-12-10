@@ -22,7 +22,6 @@
   },
   "hero": {
     "status": "Beta",
-    "roadmapLink": "Roadmap ansehen",
     "title": "Der Wartungsroboter",
     "titleAccent": "für deine Agentur.",
     "description": "Ein Ticket startet einen Workflow. Knecht bootet das Projekt, erledigt die Aufgabe direkt darin und öffnet einen Pull Request mit Preview. Self-hosted, für Agenturen mit vielen Projekten.",
@@ -38,8 +37,6 @@
     "titleAccent": "schon",
     "titleAfter": "benutzt.",
     "intro": "Ein Ticket kommt rein, ein Ergebnis geht raus. Dazwischen bootet Knecht dein Projekt und arbeitet im echten System.",
-    "triggerLabel": "Trigger",
-    "resultLabel": "Ergebnis",
     "triggers": {
       "github": "GitHub",
       "jira": "Jira",
@@ -77,39 +74,40 @@
     "player": {
       "play": "Abspielen",
       "pause": "Pause",
-      "replay": "Nochmal abspielen"
+      "replay": "Nochmal abspielen",
+      "status": {
+        "todo": "Wartet",
+        "active": "Läuft",
+        "done": "Erfolgreich"
+      }
     },
     "items": {
       "update": {
-        "workflow": "Craft Update Workflow",
-        "title": "CMS-Update mit Datenbank.",
-        "text": "Jeden Montag bootet Knecht das Projekt mit Datenbank, aktualisiert Craft und prüft alle Links. Der PR kommt fertig zurück.",
+        "workflow": "Security Updates",
+        "title": "Sicherheitsupdates als Pull Request.",
+        "text": "Ein neues Advisory betrifft ein Projekt. Knecht bootet es mit Datenbank, aktualisiert die betroffenen Pakete und prüft die Seite im Browser. Der PR kommt fertig zurück.",
         "steps": {
           "trigger": {
-            "label": "Trigger",
-            "title": "Zeitplan Löst Aus",
-            "detail": "Montag 06:00, Projekt craft-shop"
+            "title": "Neues Advisory Betrifft das Projekt",
+            "detail": "craftcms/cms, Schweregrad hoch, Projekt craft-shop"
           },
           "boot": {
-            "label": "Boot",
             "title": "Projekt Bootet mit Datenbank",
             "detail": "ddev composer install, DB-Dump importiert"
           },
           "update": {
-            "label": "Shell",
-            "title": "ddev craft update all",
+            "title": "Agent Führt die Updates Aus",
             "detail": "craftcms/cms 5.10.1 → 5.10.2, 3 Migrations gelaufen"
           },
-          "links": {
-            "label": "Links",
-            "title": "Link-Check auf der Preview",
-            "detail": "142 Seiten geprüft, 0 kaputt"
+          "check": {
+            "title": "Agent Prüft die Seite im Browser",
+            "detail": "Control Panel und Frontend laden, keine Fehler"
           }
         },
         "out": {
-          "head": "Pull Request #84 auf knecht/craft-update-1042",
-          "body": "Update Craft CMS and plugins (run 1042). Link-Check nach dem Update, 0 von 142 Seiten kaputt. Preview läuft mit echter Datenbank.",
-          "link": "Preview: 84.preview.knecht.works"
+          "head": "Pull Request #84 auf knecht/security-1042",
+          "body": "Aktualisiert craftcms/cms auf 5.10.2 und schließt das Advisory. Changelog gelesen, Migrations gelaufen, Seite im Browser geprüft. Preview läuft mit echter Datenbank.",
+          "link": "84.preview.knecht.works"
         }
       },
       "estimate": {
@@ -118,22 +116,18 @@
         "text": "Ein Label am Jira-Ticket genügt. Knecht reproduziert das Problem und schreibt Aufwand, Risiko und Lösungsweg ins Ticket.",
         "steps": {
           "trigger": {
-            "label": "Trigger",
             "title": "Ticket Bekommt Label knecht-estimate",
             "detail": "KAN-231, Newsletter-Formular sendet doppelt"
           },
           "boot": {
-            "label": "Boot",
             "title": "Projekt Bootet",
             "detail": "Umgebung läuft mit DB-Dump"
           },
           "reproduce": {
-            "label": "AI",
             "title": "Agent Reproduziert das Problem",
             "detail": "Doppelter Listener in newsletter.js"
           },
           "estimate": {
-            "label": "AI",
             "title": "Aufwand und Risiko Geschätzt",
             "detail": "Aufwand 3 h, Risiko niedrig, ein Modul betroffen"
           }
@@ -141,7 +135,7 @@
         "out": {
           "head": "Kommentar in KAN-231",
           "body": "Die Ursache ist ein doppelter Event-Listener in newsletter.js. Aufwand etwa 3 Stunden, Risiko niedrig, ein Modul betroffen. Vorschlag ist, den Listener in init() zu zentralisieren.",
-          "link": "Preview: 231.preview.knecht.works"
+          "link": "231.preview.knecht.works"
         }
       },
       "fix": {
@@ -150,22 +144,18 @@
         "text": "Das Issue bekommt ein Label. Der Agent reproduziert den Bug in der laufenden App, fixt ihn dort und öffnet einen PR mit Preview.",
         "steps": {
           "trigger": {
-            "label": "Trigger",
             "title": "Issue Bekommt Label knecht-fix",
             "detail": "#19, Dark Mode ist auf der Seite kaputt"
           },
           "boot": {
-            "label": "Boot",
             "title": "Projekt Bootet",
             "detail": "Umgebung läuft, Dependencies installiert"
           },
           "fix": {
-            "label": "AI",
             "title": "Agent Reproduziert & Fixt",
             "detail": "Bug in der Preview nachgestellt, 4 Files geändert"
           },
           "build": {
-            "label": "Shell",
             "title": "Build und Preview",
             "detail": "ddev npm run build, Preview aktualisiert"
           }
@@ -173,7 +163,7 @@
         "out": {
           "head": "knecht-works-bot kommentiert #19",
           "body": "Der Fix ist offen als PR #20. Beim Reload fehlte das data-theme-Attribut, 4 Files geändert, Tests grün. In der Preview kannst du es nachklicken.",
-          "link": "PR #20 und 133.preview.knecht.works"
+          "link": "133.preview.knecht.works"
         }
       }
     }
@@ -190,7 +180,7 @@
       "health": "Health"
     },
     "imageAlt": "Knecht {label} Vorschau",
-    "browserAction": "Vorschau"
+    "browserAction": "Live"
   },
   "discord": {
     "title": "Der Knecht hat jetzt einen Discord-Server.",
@@ -199,17 +189,17 @@
     "messages": {
       "a": {
         "name": "Samuel",
-        "time": "heute 09:12",
+        "time": "09:12",
         "text": "v0.7.0 ist raus. Jira-Trigger können jetzt Labels filtern."
       },
       "b": {
         "name": "Matthias",
-        "time": "heute 09:40",
+        "time": "09:40",
         "text": "Erster Security-Update-Run über 6 Craft-Projekte durch. Alle PRs grün 🎉"
       },
       "c": {
         "name": "Bruno",
-        "time": "heute 10:03",
+        "time": "10:03",
         "text": "Frage: kann der Estimate-Workflow auch auf GitHub Issues laufen?"
       }
     }
@@ -369,16 +359,8 @@
     "title": "Building in Public.",
     "description": "Wir bauen Knecht offen. Jeder Meilenstein landet hier.",
     "all": "Alle Updates ansehen",
-    "readMore": "Weiterlesen",
     "back": "Alle Updates",
-    "seoDescription": "Building in Public, jeder Meilenstein von Knecht wird ehrlich dokumentiert.",
-    "about": {
-      "label": "Was ist Knecht?",
-      "newHere": "Neu hier?",
-      "help": "Ein Dashboard auf deinem eigenen Server, gebaut für Agenturen mit vielen DDEV-Projekten. Bootet jedes Projekt als komplett lauffähige Umgebung, erledigt Aufgaben in Workflows und liefert fertige Pull Requests mit Preview.",
-      "home": "Startseite ansehen",
-      "beta": "Beta-Tester werden"
-    }
+    "seoDescription": "Building in Public, jeder Meilenstein von Knecht wird ehrlich dokumentiert."
   },
   "cta": {
     "title": "Bau Knecht mit von Anfang an.",

@@ -1,23 +1,17 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
+defineProps<{
   source: SourceKey
-  size?: 'sm' | 'md'
-}>(), {
-  size: 'sm'
-})
+}>()
 </script>
 
 <template>
   <span
-    class="grid shrink-0 place-items-center"
-    :class="[
-      SOURCE_META[source].tile,
-      size === 'sm' ? 'size-4.5 rounded' : 'size-9 rounded-lg'
-    ]"
+    class="grid size-9 shrink-0 place-items-center rounded-md"
+    :class="SOURCE_META[source].tile"
   >
     <UIcon
       :name="SOURCE_META[source].icon"
-      :class="size === 'sm' ? 'size-3' : 'size-5'"
+      class="size-5"
     />
   </span>
 </template>

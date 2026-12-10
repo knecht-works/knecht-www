@@ -1,6 +1,9 @@
 <script setup lang="ts">
 const localePath = useLocalePath()
 
+const { data: updates } = await useHomeUpdates()
+const latestUpdate = computed(() => updates.value?.[0])
+
 const boxEl = useTemplateRef<HTMLDivElement>('boxEl')
 const canvasEl = useTemplateRef<HTMLCanvasElement>('canvasEl')
 const ready = ref(false)
@@ -213,34 +216,32 @@ onMounted(async () => {
     <div class="container pt-8 sm:pt-12 lg:pt-18 md:pb-16">
       <div class="col-span-full md:col-span-7">
         <div>
-          <NuxtLinkLocale
-            to="/#roadmap"
-            class="inline-flex items-center gap-3 rounded-full border border-default bg-elevated py-1.5 pl-3 pr-4 text-sm transition-colors hover:border-accented group"
+          <NuxtLink
+            v-if="latestUpdate"
+            :to="latestUpdate.path"
+            class="inline-flex h-8 max-w-full items-center gap-2.5 rounded-lg border border-default bg-default pl-1.5 pr-3 text-sm text-muted transition-colors hover:border-accented hover:text-highlighted"
           >
-            <span class="flex items-center gap-2 font-medium text-muted">
-              <AppPulseDot color="primary" />
-              {{ $t('hero.status') }}
-            </span>
-            <span class="h-4 w-px bg-border" />
-            <span class="flex items-center gap-1.5 font-mono text-muted ">
-              {{ $t('hero.roadmapLink') }}
-              <UIcon
-                name="i-lucide-arrow-right"
-                class="w-3 h-3"
-              />
-            </span>
-          </NuxtLinkLocale>
+            <AppTag
+              tone="primary"
+              :label="$t('hero.status')"
+            />
+            <span class="truncate">{{ latestUpdate.title }}</span>
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-3.5 shrink-0 text-dimmed"
+            />
+          </NuxtLink>
         </div>
 
         <h1
-          class="mt-7 text-balance text-highlighted mega"
+          class="mt-6 text-balance text-highlighted mega"
         >
           {{ $t('hero.title') }}
           <span class="block text-primary">{{ $t('hero.titleAccent') }}</span>
         </h1>
 
         <p
-          class="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
+          class="mt-6 max-w-xl text-pretty text-base/6.5 text-muted sm:text-lg/7"
         >
           {{ $t('hero.description') }}
         </p>
@@ -252,13 +253,15 @@ onMounted(async () => {
             :label="$t('hero.ctaPrimary')"
             color="neutral"
             size="lg"
+            class="max-sm:w-full max-sm:justify-center"
             :to="localePath('/#cta')"
           />
           <UButton
             :label="$t('hero.ctaSecondary')"
             color="neutral"
-            variant="outline"
+            variant="subtle"
             size="lg"
+            class="max-sm:w-full max-sm:justify-center"
             to="/docs/get-started/introduction"
           />
         </div>

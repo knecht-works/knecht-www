@@ -1,9 +1,5 @@
 <script setup lang="ts">
-const { updates: collection, locale } = useContentCollections()
-
-const { data: updates } = await useAsyncData(`home-updates-${locale.value}`, () =>
-  queryCollection(collection.value).order('date', 'DESC').limit(4).all()
-)
+const { data: updates } = await useHomeUpdates()
 </script>
 
 <template>
@@ -16,7 +12,7 @@ const { data: updates } = await useAsyncData(`home-updates-${locale.value}`, () 
         :text="$t('updates.description')"
       />
 
-      <ol class="col-span-full border-t border-default mt-8 lg:mt-10">
+      <ol class="col-span-full border-t border-default mt-8">
         <li
           v-for="update in updates"
           :key="update.id"
@@ -27,16 +23,13 @@ const { data: updates } = await useAsyncData(`home-updates-${locale.value}`, () 
       </ol>
 
       <div class="col-span-full mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
-        <NuxtLinkLocale
-          to="/updates"
-          class="inline-flex items-center gap-1.5 font-mono text-sm text-primary transition-opacity hover:opacity-70"
-        >
-          {{ $t('updates.all') }}
-          <UIcon
-            name="i-lucide-arrow-right"
-            class="size-3.5"
-          />
-        </NuxtLinkLocale>
+        <UButton
+          :label="$t('updates.all')"
+          color="neutral"
+          variant="subtle"
+          size="lg"
+          :to="$localePath('/updates')"
+        />
       </div>
     </div>
   </section>

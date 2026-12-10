@@ -3,10 +3,16 @@
 // plays. Every case has four steps so the card keeps its height when switching.
 const { t } = useI18n()
 
-const caseMeta: { key: string, source: SourceKey, steps: string[] }[] = [
-  { key: 'update', source: 'cron', steps: ['trigger', 'boot', 'update', 'links'] },
-  { key: 'estimate', source: 'jira', steps: ['trigger', 'boot', 'reproduce', 'estimate'] },
-  { key: 'fix', source: 'github', steps: ['trigger', 'boot', 'fix', 'build'] }
+const ACTION = {
+  boot: { icon: 'i-lucide-play', color: 'text-default' },
+  ai: { icon: 'i-lucide-sparkles', color: 'text-accent-orange' },
+  build: { icon: 'i-lucide-hammer', color: 'text-default' }
+}
+
+const caseMeta: { key: string, source: SourceKey, steps: [string, keyof typeof ACTION | 'trigger'][] }[] = [
+  { key: 'update', source: 'security', steps: [['trigger', 'trigger'], ['boot', 'boot'], ['update', 'ai'], ['check', 'ai']] },
+  { key: 'estimate', source: 'jira', steps: [['trigger', 'trigger'], ['boot', 'boot'], ['reproduce', 'ai'], ['estimate', 'ai']] },
+  { key: 'fix', source: 'github', steps: [['trigger', 'trigger'], ['boot', 'boot'], ['fix', 'ai'], ['build', 'build']] }
 ]
 
 const cases = computed(() => caseMeta.map((item) => {
@@ -16,11 +22,15 @@ const cases = computed(() => caseMeta.map((item) => {
     workflow: t(`${base}.workflow`),
     title: t(`${base}.title`),
     text: t(`${base}.text`),
-    steps: item.steps.map(step => ({
-      label: t(`${base}.steps.${step}.label`),
-      title: t(`${base}.steps.${step}.title`),
-      detail: t(`${base}.steps.${step}.detail`)
-    })),
+    steps: item.steps.map(([step, action]) => {
+      const { icon, color } = action === 'trigger' ? SOURCE_META[item.source] : ACTION[action]
+      return {
+        icon,
+        color,
+        title: t(`${base}.steps.${step}.title`),
+        detail: t(`${base}.steps.${step}.detail`)
+      }
+    }),
     out: {
       head: t(`${base}.out.head`),
       body: t(`${base}.out.body`),
@@ -51,13 +61,13 @@ function select(index: number) {
       />
 
       <div
-        class="col-span-full mt-10 grid gap-10 lg:mt-12 lg:grid-cols-12 lg:items-center lg:gap-16"
+        class="col-span-full mt-8 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16"
       >
         <ol class="min-w-0 divide-y divide-default lg:col-span-5 lg:divide-y-0">
           <li
             v-for="(item, i) in cases"
             :key="item.key"
-            class="py-5 lg:border-l-2 lg:pl-10 lg:transition-colors"
+            class="py-5 lg:border-l-2 lg:pl-8 lg:transition-colors"
             :class="[
               { 'pt-0': i === 0, 'pb-0': i === cases.length - 1 },
               i === activeIndex ? 'lg:border-primary' : 'lg:border-default'
@@ -71,10 +81,10 @@ function select(index: number) {
               @click="select(i)"
             >
               <span>
-                <span class="block text-balance text-lg font-semibold tracking-tight text-highlighted sm:text-xl">
+                <span class="title-item block text-balance text-highlighted">
                   {{ item.title }}
                 </span>
-                <p class="mt-2 text-balance text-base leading-relaxed text-muted">
+                <p class="mt-2 text-pretty text-base leading-relaxed text-muted">
                   {{ item.text }}
                 </p>
               </span>

@@ -25,7 +25,7 @@ const track = Array.from({ length: 3 }, () => logos).flat()
 <template>
   <section>
     <div
-      class="container pt-16"
+      class="container pt-16 md:pt-12"
     >
       <div class="col-span-full flex items-center gap-10">
         <p class="hidden max-w-56 shrink-0 border-r border-default pr-10 text-sm text-muted sm:block">

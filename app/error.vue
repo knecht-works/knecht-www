@@ -18,7 +18,7 @@ const localeHead = useLocaleHead({ seo: false })
 // setup - color mode is disabled and the dark class is set manually there.
 useHead(() => ({
   htmlAttrs: { ...localeHead.value.htmlAttrs, class: 'dark' },
-  meta: [{ key: 'theme-color', name: 'theme-color', content: '#09090b' }]
+  meta: [{ key: 'theme-color', name: 'theme-color', content: '#000000' }]
 }))
 useSeoMeta({ title: () => `${code.value} – ${heading.value}` })
 

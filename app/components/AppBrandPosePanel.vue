@@ -202,7 +202,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-default bg-card lg:flex lg:h-[42rem]">
+  <div class="overflow-hidden rounded-2xl border border-default bg-default lg:flex lg:h-[42rem]">
     <div
       ref="viewportEl"
       class="relative flex flex-1 touch-pan-y select-none items-center justify-center bg-[radial-gradient(var(--ui-border-accented)_1px,transparent_1px)] p-6 [background-size:20px_20px]"

@@ -10,7 +10,7 @@ defineProps<{
 
 <template>
   <div class="col-span-full max-w-2xl">
-    <h2 class="text-balance text-highlighted">
+    <h2 class="mega text-balance text-highlighted">
       {{ title }}
       <span
         v-if="titleAccent"
@@ -23,7 +23,7 @@ defineProps<{
 
     <p
       v-if="text"
-      class="mt-5 text-pretty text-base leading-relaxed text-muted sm:text-lg"
+      class="mt-5 text-pretty text-base/6.5 text-muted sm:text-lg/7"
     >
       {{ text }}
     </p>

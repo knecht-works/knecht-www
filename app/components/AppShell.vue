@@ -11,8 +11,6 @@ useSectionSpy()
       aria-hidden="true"
     >
       <div class="bg-grid" />
-      <div class="glow glow-a" />
-      <div class="glow glow-b" />
     </div>
 
     <MotionConfig :reduced-motion="'user'">

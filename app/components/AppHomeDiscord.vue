@@ -19,7 +19,7 @@ const messages = computed(() => messageMeta.map(item => ({
   <section id="discord">
     <div class="container pt-default">
       <div
-        class="discord-card relative col-span-full overflow-hidden rounded-2xl border border-default"
+        class="discord-card relative col-span-full overflow-hidden rounded-xl border border-default"
       >
         <div
           aria-hidden="true"
@@ -28,11 +28,11 @@ const messages = computed(() => messageMeta.map(item => ({
 
         <div class="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-14 lg:py-12">
           <div>
-            <h2 class="text-balance text-highlighted">
+            <h2 class="mega text-balance text-highlighted">
               {{ $t('discord.title') }}
             </h2>
 
-            <p class="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted sm:text-lg">
+            <p class="mt-4 max-w-xl text-pretty text-base/6.5 text-muted">
               {{ $t('discord.text') }}
             </p>
 
@@ -42,7 +42,7 @@ const messages = computed(() => messageMeta.map(item => ({
               size="lg"
               :to="DISCORD_URL"
               target="_blank"
-              class="mt-7 bg-accent-discord text-white hover:bg-accent-discord/85"
+              class="mt-6 bg-accent-discord text-white hover:bg-accent-discord/85"
             />
           </div>
 
@@ -50,7 +50,7 @@ const messages = computed(() => messageMeta.map(item => ({
             <li
               v-for="message in messages"
               :key="message.key"
-              class="flex items-start gap-3 rounded-xl border border-default bg-default/70 px-3.5 py-3"
+              class="flex items-start gap-3 rounded-lg border border-default bg-base/70 px-3.5 py-3"
             >
               <span
                 aria-hidden="true"
@@ -63,9 +63,9 @@ const messages = computed(() => messageMeta.map(item => ({
                     class="text-sm font-semibold"
                     :class="message.accent"
                   >{{ message.name }}</span>
-                  <span class="font-mono text-2xs text-dimmed">{{ message.time }}</span>
+                  <span class="font-mono text-xs text-dimmed">{{ message.time }}</span>
                 </div>
-                <p class="mt-0.5 text-sm leading-normal text-toned">
+                <p class="mt-0.5 text-sm leading-normal text-default">
                   {{ message.text }}
                 </p>
               </div>

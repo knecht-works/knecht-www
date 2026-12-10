@@ -2,6 +2,7 @@ export default defineAppConfig({
   ui: {
     colors: {
       primary: 'lime',
+      success: 'lime',
       neutral: 'zinc'
     },
     prose: {
@@ -46,9 +47,31 @@ export default defineAppConfig({
         }
       }
     },
+    input: {
+      variants: {
+        size: {
+          lg: {
+            base: 'px-3 py-2.5 text-base/5 gap-2'
+          }
+        },
+        variant: {
+          outline: 'bg-elevated'
+        }
+      }
+    },
     select: {
       slots: {
         base: 'cursor-pointer'
+      },
+      variants: {
+        size: {
+          lg: {
+            base: 'px-3 py-2.5 text-sm/5 gap-2'
+          }
+        },
+        variant: {
+          outline: 'bg-elevated'
+        }
       }
     },
     contentNavigation: {
@@ -64,16 +87,10 @@ export default defineAppConfig({
       variants: {
         size: {
           lg: {
-            base: 'px-5 py-3 text-sm'
+            base: 'px-5 py-2.5 text-sm'
           }
         }
-      },
-      compoundVariants: [
-        {
-          variant: 'solid',
-          class: 'shadow-sm transition-shadow hover:shadow-md'
-        }
-      ]
+      }
     }
   }
 })

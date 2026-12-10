@@ -70,7 +70,7 @@ const items = computed<NavigationMenuItem[]>(() =>
         'h-full border-b lg:border transition-all duration-300',
         subnavPinned ? '' : 'rounded-b-xl',
         scrolled
-          ? 'border-default bg-default/95 backdrop-blur shadow-panel'
+          ? 'border-default bg-base/95 backdrop-blur'
           : 'border-transparent'
       ].join(' ')
     }"

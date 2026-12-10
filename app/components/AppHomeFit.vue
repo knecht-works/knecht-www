@@ -52,7 +52,7 @@ const noFits = [
         <article
           v-for="fit in fits"
           :key="fit.title"
-          class="shadow-panel group relative flex flex-col rounded-xl border border-default bg-muted p-6 transition duration-200 hover:-translate-y-1 hover:border-accented hover:shadow-panel-lg lg:p-7"
+          class="shadow-panel group relative flex flex-col rounded-xl border border-default bg-default p-6 transition duration-200 hover:-translate-y-1 hover:border-accented hover:shadow-panel-lg lg:p-7"
           :style="{ '--a': fit.accent }"
         >
           <div class="flex items-center justify-between">

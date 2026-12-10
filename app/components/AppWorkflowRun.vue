@@ -1,6 +1,7 @@
 <script setup lang="ts">
 export interface RunStep {
-  label: string
+  icon: string
+  color: string
   title: string
   detail: string
 }
@@ -27,81 +28,55 @@ const control = computed(() => {
   return { icon: 'i-lucide-play', label: t('useCases.player.play') }
 })
 
-const dotClass = computed(() => {
-  if (playing.value) return 'bg-accent-orange text-accent-orange shadow-glow animate-pulse'
-  if (done.value) return 'bg-primary text-primary shadow-glow'
-  return 'bg-accented'
-})
-
 const stateOf = (index: number): StepState => {
   if (done.value || pos.value > index) return 'done'
   return pos.value === index ? 'active' : 'todo'
 }
 
 const rowClass: Record<StepState, string> = {
-  done: 'border-white/6 bg-card',
-  active: 'border-accent-orange/60 bg-accent-orange/8',
-  todo: 'border-transparent bg-card opacity-45'
+  done: 'border-default',
+  active: 'border-accented',
+  todo: 'border-transparent opacity-45'
 }
 
-const markClass: Record<StepState, string> = {
-  done: 'border-primary/55 text-primary',
-  active: 'border-accent-orange bg-accent-orange/15 text-accent-orange shadow-glow',
-  todo: 'border-white/14 text-dimmed'
-}
-
-const labelClass: Record<StepState, string> = {
-  done: 'text-primary',
-  active: 'text-accent-orange',
-  todo: 'text-neutral-600'
+const statusTone: Record<StepState, 'primary' | 'orange' | 'neutral'> = {
+  done: 'primary',
+  active: 'orange',
+  todo: 'neutral'
 }
 </script>
 
 <template>
   <div
     ref="rootEl"
-    class="shadow-panel-lg overflow-hidden rounded-2xl border border-default bg-muted"
+    class="overflow-hidden rounded-xl border border-default bg-default"
   >
-    <div class="flex items-center justify-between gap-3 border-default bg-elevated px-4 py-3.5 sm:px-4.5">
-      <span class="flex min-w-0 items-center gap-2.5">
-        <span
-          class="size-2 shrink-0 rounded-full transition-colors duration-400"
-          :class="dotClass"
-        />
-        <span class="truncate font-mono text-sm text-highlighted">{{ workflow }}</span>
-      </span>
-      <button
-        type="button"
-        class="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-default text-muted transition-colors hover:border-accented hover:text-highlighted"
+    <div class="flex items-center justify-between gap-3 border-default bg-elevated px-4 py-2 sm:px-4.5">
+      <span class="truncate text-sm text-highlighted">{{ workflow }}</span>
+      <UButton
+        :icon="control.icon"
+        color="neutral"
+        variant="subtle"
+        size="sm"
+        class="shrink-0"
         :aria-label="control.label"
         :title="control.label"
         @click="toggle"
-      >
-        <UIcon
-          :name="control.icon"
-          class="size-3.5"
-        />
-      </button>
+      />
     </div>
 
     <ol class="flex flex-col gap-2 p-3 sm:p-4.5">
       <li
         v-for="(step, i) in steps"
         :key="i"
-        class="flex items-center gap-3 rounded-lg border px-3 py-3 transition-all duration-400 sm:gap-3.5 sm:px-3.5"
+        class="flex items-start gap-3 rounded-md border bg-elevated px-3.75 py-3 transition-all duration-400"
         :class="rowClass[stateOf(i)]"
       >
-        <span
-          class="grid size-7 shrink-0 place-items-center rounded-full border font-mono text-2xs transition-all duration-400"
-          :class="markClass[stateOf(i)]"
-        >
-          <UIcon
-            v-if="stateOf(i) === 'done'"
-            name="i-lucide-check"
-            class="size-3.5"
-          />
-          <template v-else>{{ i + 1 }}</template>
-        </span>
+        <AppIconBox
+          :icon="step.icon"
+          class="mt-0.5"
+          :class="step.color"
+        />
 
         <div class="min-w-0 flex-1">
           <div
@@ -115,31 +90,27 @@ const labelClass: Record<StepState, string> = {
           </div>
         </div>
 
-        <span
-          class="hidden shrink-0 font-mono text-2xs uppercase tracking-widest sm:block"
-          :class="labelClass[stateOf(i)]"
-        >
-          {{ step.label }}
-        </span>
+        <AppTag
+          :tone="statusTone[stateOf(i)]"
+          :label="$t(`useCases.player.status.${stateOf(i)}`)"
+        />
       </li>
     </ol>
 
-    <div
-      class="mx-3 mb-3 rounded-xl border border-primary/30 bg-primary/6 px-4 py-3.5 transition-all duration-500 ease-soft sm:mx-4.5 sm:mb-4.5"
+    <AppAlert
+      class="mx-3 mb-3 transition-all duration-500 ease-soft sm:mx-4.5 sm:mb-4.5"
       :class="done ? 'translate-y-0 opacity-100' : 'translate-y-2.5 opacity-0'"
       :aria-hidden="!done"
     >
-      <div class="flex items-center gap-2.5 text-sm font-semibold text-primary">
-        <AppSourceMark :source="source" />
-        <span class="truncate">{{ out.head }}</span>
-      </div>
-      <!-- Fixed to three lines so cards with different copy keep one height. -->
-      <p class="mt-2 line-clamp-3 min-h-[3lh] text-sm leading-normal text-toned">
-        {{ out.body }}
-      </p>
-      <div class="mt-2 truncate font-mono text-xs text-primary">
-        {{ out.link }}
-      </div>
-    </div>
+      <template #icon>
+        <AppIconBox
+          :icon="SOURCE_META[source].icon"
+          class="mt-0.5"
+          :class="SOURCE_META[source].color"
+        />
+      </template>
+      <span class="line-clamp-3"><span class="font-medium">{{ out.head }}</span> · {{ out.body }}</span>
+      <span class="mt-1 block truncate underline underline-offset-2">{{ out.link }}</span>
+    </AppAlert>
   </div>
 </template>

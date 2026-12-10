@@ -1,11 +1,25 @@
 <script setup lang="ts">
-defineProps<{
+type Tone = 'primary' | 'orange' | 'neutral'
+
+withDefaults(defineProps<{
   label?: string
-}>()
+  tone?: Tone
+}>(), {
+  tone: 'neutral'
+})
+
+const TONE: Record<Tone, string> = {
+  primary: 'bg-(--primary-bg) text-primary',
+  orange: 'bg-(--status-orange-bg) text-accent-orange',
+  neutral: 'bg-accented text-muted'
+}
 </script>
 
 <template>
-  <span class="rounded-full border border-primary/30 px-2.5 pb-0.5 pt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-primary">
+  <span
+    class="inline-flex flex-none items-center rounded-md px-2 py-0.5 font-sans text-xs font-medium"
+    :class="TONE[tone]"
+  >
     <slot>{{ label }}</slot>
   </span>
 </template>
