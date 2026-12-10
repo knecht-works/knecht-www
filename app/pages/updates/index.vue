@@ -44,7 +44,7 @@ defineOgImage('Knecht', {
     <div class="col-span-full">
       <NuxtLinkLocale
         to="/"
-        class="inline-flex items-center gap-1.5 font-mono text-sm text-muted transition-colors hover:text-primary"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-default transition-colors hover:text-highlighted"
       >
         <UIcon
           name="i-lucide-arrow-left"
@@ -68,10 +68,10 @@ defineOgImage('Knecht', {
         :key="tag"
         type="button"
         :aria-pressed="selectedTags.includes(tag)"
-        class="cursor-pointer rounded-full border px-3 pb-1 pt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors"
+        class="cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
         :class="selectedTags.includes(tag)
-          ? 'border-primary/60 bg-primary/10 text-primary'
-          : 'border-default text-muted hover:border-primary/40 hover:text-primary'"
+          ? 'border-transparent bg-(--primary-bg) text-primary'
+          : 'border-default bg-elevated text-muted hover:border-accented'"
         @click="toggleTag(tag)"
       >
         {{ tag }}

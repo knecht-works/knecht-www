@@ -77,13 +77,13 @@ const copy = computed(() => target.value ? COPY[target.value.locale] : null)
           <span class="text-muted">{{ copy.text }}</span>
           <NuxtLink
             :to="target.path"
-            class="inline-flex items-center gap-1.5 text-primary transition-opacity hover:opacity-70"
+            class="group inline-flex items-center gap-1.5 text-primary"
             @click="dismissed = true"
           >
             {{ copy.action }}
             <UIcon
               name="i-lucide-arrow-right"
-              class="size-3.5"
+              class="size-3.5 transition-transform group-hover:translate-x-0.5"
             />
           </NuxtLink>
         </p>

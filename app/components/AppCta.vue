@@ -123,11 +123,11 @@ const submit = async () => {
   >
     <div class="container pt-default ">
       <div
-        class="shadow-panel-lg relative col-span-full overflow-hidden rounded-2xl border border-default bg-gradient-to-br from-white/[0.05] to-white/[0.015]"
+        class="relative col-span-full overflow-hidden rounded-xl border border-default bg-default"
       >
         <div class="cta-glow" />
 
-        <div class="relative flex flex-col items-center gap-8 px-4 py-6 lg:flex-row lg:gap-16 lg:p-14">
+        <div class="relative flex flex-col items-center gap-8 px-5 py-8 lg:flex-row lg:gap-16 lg:p-14">
           <div class="shrink-0">
             <div
               ref="boxEl"
@@ -153,7 +153,7 @@ const submit = async () => {
           </div>
 
           <div class="flex-1">
-            <h2 class="text-balance text-highlighted">
+            <h2 class="mega text-balance text-highlighted">
               {{ $t('cta.title') }}
             </h2>
 
@@ -161,36 +161,33 @@ const submit = async () => {
               keypath="cta.description"
               tag="p"
               scope="global"
-              class="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg lg:mx-0"
+              class="mx-auto mt-4 max-w-2xl text-pretty text-base/6.5 text-muted lg:mx-0"
             >
               <template #link>
                 <NuxtLink
                   :to="localePath('/updates/beta-tester')"
-                  class="text-primary transition-opacity hover:opacity-70"
+                  class="text-primary transition-colors hover:text-highlighted"
                 >{{ $t('cta.descriptionLink') }}</NuxtLink>
               </template>
             </i18n-t>
 
-            <div
+            <AppAlert
               v-if="done"
-              class="mx-auto mt-7 inline-flex items-center gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary lg:mx-0"
+              icon="i-lucide-circle-check"
+              class="mx-auto mt-6 w-fit lg:mx-0"
             >
-              <AppPulseDot
-                color="primary"
-                :pulse="false"
-              />
               {{ $t('cta.done') }}
-            </div>
+            </AppAlert>
 
             <template v-else>
               <form
-                class="mx-auto mt-7 flex w-full max-w-3xl flex-col gap-3 lg:mx-0"
+                class="mx-auto mt-6 flex w-full max-w-3xl flex-col gap-3 lg:mx-0"
                 @submit.prevent="submit"
               >
                 <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
                   <UFormField :label="type === 'agency' ? $t('cta.details.name.agencyLabel') : $t('cta.details.name.freelancerLabel')">
                     <UFieldGroup
-                      size="xl"
+                      size="lg"
                       class="w-full"
                     >
                       <USelect
@@ -212,7 +209,7 @@ const submit = async () => {
                       v-model="url"
                       type="url"
                       :placeholder="$t('cta.details.url.placeholder')"
-                      size="xl"
+                      size="lg"
                       class="w-full"
                       autocomplete="url"
                     />
@@ -222,13 +219,13 @@ const submit = async () => {
                       v-model="hosting"
                       :items="hostingItems"
                       :placeholder="$t('cta.details.hosting.placeholder')"
-                      size="xl"
+                      size="lg"
                       class="w-full"
                     />
                   </UFormField>
                   <UFormField :label="$t('cta.details.projects.label')">
                     <UFieldGroup
-                      size="xl"
+                      size="lg"
                       class="w-full"
                     >
                       <USelect
@@ -271,7 +268,7 @@ const submit = async () => {
                       v-model="email"
                       type="email"
                       :placeholder="$t('cta.emailPlaceholder')"
-                      size="xl"
+                      size="lg"
                       :color="error ? 'error' : 'primary'"
                       :highlight="!!error"
                       :disabled="loading"
@@ -283,8 +280,7 @@ const submit = async () => {
                     type="submit"
                     :label="$t('cta.submit')"
                     color="neutral"
-                    size="xl"
-                    class="h-10 text-sm"
+                    size="lg"
                     :loading="loading"
                   />
                 </div>

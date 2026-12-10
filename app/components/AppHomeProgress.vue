@@ -31,10 +31,10 @@ type Status = 'done' | 'progress' | 'rest'
 
 const { t } = useI18n()
 
-const statusMeta: Record<Status, { dot: 'primary' | 'orange' | 'neutral', pulse: boolean, text: string, icon?: string }> = {
-  done: { dot: 'primary', pulse: false, text: 'text-primary', icon: 'i-lucide-check' },
-  progress: { dot: 'orange', pulse: true, text: 'text-accent-orange' },
-  rest: { dot: 'neutral', pulse: false, text: 'text-dimmed' }
+const statusTone: Record<Status, 'primary' | 'orange' | 'neutral'> = {
+  done: 'primary',
+  progress: 'orange',
+  rest: 'neutral'
 }
 
 const phaseMeta: { status: Status, key: string }[] = [
@@ -61,10 +61,10 @@ const phaseMeta: { status: Status, key: string }[] = [
   { status: 'done', key: 'sessionsRework' },
   { status: 'done', key: 'projectAiSettings' },
   { status: 'done', key: 'mcpSupport' },
+  { status: 'done', key: 'workflowEditor' },
+  { status: 'done', key: 'projectsUi' },
   { status: 'progress', key: 'betaTesters' },
   { status: 'progress', key: 'globalAiRules' },
-  { status: 'progress', key: 'workflowEditor' },
-  { status: 'rest', key: 'projectsUi' },
   { status: 'rest', key: 'gitlabSupport' },
   { status: 'rest', key: 'slackIntegration' },
   { status: 'rest', key: 'resourceOverview' },
@@ -155,73 +155,28 @@ onMounted(() => {
         :text="$t('progress.intro')"
       />
 
-      <div
-        class="shadow-panel col-span-full mt-8 rounded-xl border border-default bg-muted p-6 lg:mt-10 lg:p-8"
-      >
-        <div class="flex items-baseline justify-between gap-4">
-          <span class="font-mono text-sm text-muted">
-            {{ $t('progress.progressLabel') }}
-          </span>
-          <span class="font-mono text-xl font-semibold tabular-nums text-highlighted sm:text-2xl">
-            {{ Math.round(displayed) }}%
-          </span>
-        </div>
-
-        <div
-          ref="barEl"
-          class="mt-5 h-2 overflow-hidden rounded-full bg-white/[0.07]"
-        >
-          <div
-            class="progress-fill h-full rounded-full"
-            :style="{ width: `${displayed}%` }"
-          />
-        </div>
-
-        <p class="mt-5 font-mono text-xs text-dimmed">
-          {{ $t('progress.goal') }}
-        </p>
-      </div>
-
-      <!-- py + negative my give the hover lift/shadow room without being clipped
-           by the overflow-y:auto that overflow-x-auto forces. -->
-      <div class="col-span-full mt-4">
+      <div class="col-span-full mt-8">
         <div
           ref="trackEl"
-          class="scrollbar-none slider-bleed slider-fade flex snap-x snap-mandatory gap-4 overflow-x-auto pt-5 pb-3 -mt-5 -mb-3"
+          class="scrollbar-none slider-bleed slider-fade flex snap-x snap-mandatory gap-4 overflow-x-auto"
         >
           <article
             v-for="phase in phases"
             :key="phase.key"
-            class="shadow-panel flex w-70 shrink-0 snap-start flex-col rounded-xl border border-default bg-muted p-6 transition duration-200 hover:-translate-y-1 hover:border-accented z-10 relative hover:shadow-panel-lg sm:w-[320px]"
+            class="flex w-70 shrink-0 snap-start flex-col rounded-lg border border-default bg-default p-6 sm:w-[320px]"
           >
-            <div class="flex h-[22px] items-center gap-2.5">
-              <span
-                v-if="statusMeta[phase.status].icon"
-                class="grid size-[22px] shrink-0 place-items-center rounded-full border border-primary/55 text-primary"
-              >
-                <UIcon
-                  :name="statusMeta[phase.status].icon!"
-                  class="size-3"
-                />
-              </span>
-              <AppPulseDot
-                v-else
-                :color="statusMeta[phase.status].dot"
-                :pulse="statusMeta[phase.status].pulse"
+            <div class="flex">
+              <AppTag
+                :tone="statusTone[phase.status]"
+                :label="$t(`progress.status.${phase.status}`)"
               />
-              <span
-                class="font-mono text-[11px] font-medium uppercase tracking-[0.1em]"
-                :class="statusMeta[phase.status].text"
-              >
-                {{ $t(`progress.status.${phase.status}`) }}
-              </span>
             </div>
 
-            <h3 class="mt-6 text-highlighted">
+            <h3 class="title-item mt-5 text-highlighted">
               {{ phase.title }}
             </h3>
 
-            <p class="mt-3 text-sm leading-relaxed text-muted">
+            <p class="mt-2 text-sm/5.5 text-muted">
               {{ phase.text }}
             </p>
           </article>
@@ -230,32 +185,26 @@ onMounted(() => {
 
       <div
         v-show="canPrev || canNext"
-        class="col-span-full mt-5 flex gap-2"
+        class="col-span-full mt-6 flex gap-2"
       >
-        <button
-          type="button"
+        <UButton
+          icon="i-lucide-arrow-left"
+          color="neutral"
+          variant="subtle"
+          size="lg"
           :aria-label="$t('progress.prev')"
           :disabled="!canPrev"
-          class="grid size-9 place-items-center rounded-lg border border-default text-muted transition-colors duration-200 hover:text-highlighted disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted"
           @click="scrollByCards(-1)"
-        >
-          <UIcon
-            name="i-lucide-arrow-left"
-            class="size-4"
-          />
-        </button>
-        <button
-          type="button"
+        />
+        <UButton
+          icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="subtle"
+          size="lg"
           :aria-label="$t('progress.next')"
           :disabled="!canNext"
-          class="grid size-9 place-items-center rounded-lg border border-default text-muted transition-colors duration-200 hover:text-highlighted disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted"
           @click="scrollByCards(1)"
-        >
-          <UIcon
-            name="i-lucide-arrow-right"
-            class="size-4"
-          />
-        </button>
+        />
       </div>
     </div>
   </section>

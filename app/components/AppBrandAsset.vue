@@ -14,7 +14,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-default bg-card">
+  <div class="overflow-hidden rounded-2xl border border-default bg-default">
     <div
       class="flex items-center justify-center"
       :class="[

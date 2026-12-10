@@ -18,8 +18,8 @@ defineOgImage('Knecht', { title, description })
     <AppHomeHero />
     <AppHomeMarquee />
     <AppHomeIntegrations />
-    <AppHomeUseCases />
     <AppHomeDemo />
+    <AppHomeUseCases />
     <AppHomeDiscord />
     <AppHomeProgress />
     <AppHomeUpdates />

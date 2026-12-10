@@ -68,35 +68,29 @@ onMounted(() => {
       >
         <div
           role="tablist"
-          class="flex w-max gap-1 rounded-xl border border-default bg-white/2 p-1"
+          class="flex w-max gap-1 rounded-lg border border-default bg-default p-1"
         >
           <button
-            v-for="(tab, i) in tabs"
+            v-for="tab in tabs"
             :key="tab.id"
             type="button"
             role="tab"
             :aria-selected="activeId === tab.id"
             :class="[
-              'flex shrink-0 items-center gap-2.5 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors duration-200 cursor-pointer',
+              'shrink-0 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-200 cursor-pointer',
               activeId === tab.id
-                ? 'border-default bg-elevated text-highlighted shadow-sm'
+                ? 'border-default bg-elevated text-highlighted'
                 : 'border-transparent text-muted hover:text-highlighted'
             ]"
             @click="activeId = tab.id"
           >
-            <span
-              class="font-mono text-xs tabular-nums"
-              :class="activeId === tab.id ? 'text-primary' : 'text-dimmed'"
-            >
-              {{ String(i + 1).padStart(2, '0') }}
-            </span>
             {{ tab.label }}
           </button>
         </div>
       </div>
 
       <div
-        class="col-span-full mt-6 w-full"
+        class="col-span-full mt-4 w-full"
       >
         <AppBrowserFrame
           :url="activeTab.url"

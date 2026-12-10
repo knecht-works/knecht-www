@@ -54,7 +54,7 @@ const surround = computed(() => {
       <article v-if="update">
         <NuxtLinkLocale
           to="/updates"
-          class="inline-flex items-center gap-1.5 font-mono text-sm text-muted transition-colors hover:text-primary"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-default transition-colors hover:text-highlighted"
         >
           <UIcon
             name="i-lucide-arrow-left"
@@ -67,6 +67,7 @@ const surround = computed(() => {
           <span class="text-muted">{{ formattedDate }}</span>
           <AppTag
             v-if="update.tag"
+            tone="primary"
             :label="update.tag"
           />
         </div>
@@ -91,8 +92,6 @@ const surround = computed(() => {
         <div class="richtext lg:border-t lg:border-default pt-4 lg:mt-8">
           <ContentRenderer :value="update" />
         </div>
-
-        <AppUpdateAbout class="max-w-(--text-width)" />
       </article>
 
       <template v-if="surround.some(Boolean)">

@@ -22,7 +22,6 @@
   },
   "hero": {
     "status": "Beta",
-    "roadmapLink": "See the Roadmap",
     "title": "Your Agency's",
     "titleAccent": "Maintenance Robot.",
     "description": "A ticket starts a workflow. Knecht boots the project, does the task inside it, and opens a pull request with a preview. Self-hosted, for agencies that maintain many projects.",
@@ -38,8 +37,6 @@
     "titleAccent": "Already",
     "titleAfter": "Use.",
     "intro": "A ticket comes in, a result goes out. Knecht boots your project and does the work in a real dev environment.",
-    "triggerLabel": "Trigger",
-    "resultLabel": "Result",
     "triggers": {
       "github": "GitHub",
       "jira": "Jira",
@@ -77,39 +74,40 @@
     "player": {
       "play": "Play",
       "pause": "Pause",
-      "replay": "Replay"
+      "replay": "Replay",
+      "status": {
+        "todo": "Queued",
+        "active": "Running",
+        "done": "Succeeded"
+      }
     },
     "items": {
       "update": {
-        "workflow": "Craft Update Workflow",
-        "title": "CMS Update with Database.",
-        "text": "Every Monday Knecht boots the project with its database, updates Craft, and checks every link. The PR comes back ready.",
+        "workflow": "Security Updates",
+        "title": "Security Fixes as Pull Requests.",
+        "text": "A new advisory affects a project. Knecht boots it with its database, updates the affected packages, and checks the site in the browser. The PR comes back ready.",
         "steps": {
           "trigger": {
-            "label": "Trigger",
-            "title": "Schedule Fires",
-            "detail": "Monday 06:00, project craft-shop"
+            "title": "New Advisory Affects the Project",
+            "detail": "craftcms/cms, severity high, project craft-shop"
           },
           "boot": {
-            "label": "Boot",
             "title": "Project Boots with Database",
             "detail": "ddev composer install, DB dump imported"
           },
           "update": {
-            "label": "Shell",
-            "title": "ddev craft update all",
+            "title": "Agent Runs the Updates",
             "detail": "craftcms/cms 5.10.1 → 5.10.2, 3 migrations applied"
           },
-          "links": {
-            "label": "Links",
-            "title": "Link Check on the Preview",
-            "detail": "142 pages checked, 0 broken"
+          "check": {
+            "title": "Agent Checks the Site in the Browser",
+            "detail": "Control panel and frontend load, no errors"
           }
         },
         "out": {
-          "head": "Pull request #84 on knecht/craft-update-1042",
-          "body": "Update Craft CMS and plugins (run 1042). Link check after the update, 0 of 142 pages broken. Preview runs with a real database.",
-          "link": "Preview: 84.preview.knecht.works"
+          "head": "Pull request #84 on knecht/security-1042",
+          "body": "Updates craftcms/cms to 5.10.2 and closes the advisory. Changelog read, migrations applied, site checked in the browser. Preview runs with a real database.",
+          "link": "84.preview.knecht.works"
         }
       },
       "estimate": {
@@ -118,22 +116,18 @@
         "text": "One label on the Jira ticket is enough. Knecht reproduces the problem and writes effort, risk, and a fix back to the ticket.",
         "steps": {
           "trigger": {
-            "label": "Trigger",
             "title": "Ticket Gets Label knecht-estimate",
             "detail": "KAN-231, newsletter form sends twice"
           },
           "boot": {
-            "label": "Boot",
             "title": "Project Boots",
             "detail": "Environment up with DB dump"
           },
           "reproduce": {
-            "label": "AI",
             "title": "Agent Reproduces the Problem",
             "detail": "Duplicate listener in newsletter.js"
           },
           "estimate": {
-            "label": "AI",
             "title": "Effort and Risk Estimated",
             "detail": "Effort 3 h, risk low, one module affected"
           }
@@ -141,7 +135,7 @@
         "out": {
           "head": "Comment in KAN-231",
           "body": "The cause is a duplicate event listener in newsletter.js. Effort about 3 hours, low risk, one module affected. Suggestion is to centralize the listener in init().",
-          "link": "Preview: 231.preview.knecht.works"
+          "link": "231.preview.knecht.works"
         }
       },
       "fix": {
@@ -150,22 +144,18 @@
         "text": "The issue gets a label. The agent reproduces the bug in the running app, fixes it there, and opens a PR with a preview.",
         "steps": {
           "trigger": {
-            "label": "Trigger",
             "title": "Issue Gets Label knecht-fix",
             "detail": "#19, dark mode is broken on this site"
           },
           "boot": {
-            "label": "Boot",
             "title": "Project Boots",
             "detail": "Environment up, dependencies installed"
           },
           "fix": {
-            "label": "AI",
             "title": "Agent Reproduces & Fixes",
             "detail": "Bug replayed in the preview, 4 files changed"
           },
           "build": {
-            "label": "Shell",
             "title": "Build and Preview",
             "detail": "ddev npm run build, preview updated"
           }
@@ -173,7 +163,7 @@
         "out": {
           "head": "knecht-works-bot commented on #19",
           "body": "The fix is open as PR #20. The data-theme attribute was missing on reload, 4 files changed, tests green. You can click through it in the preview.",
-          "link": "PR #20 and 133.preview.knecht.works"
+          "link": "133.preview.knecht.works"
         }
       }
     }
@@ -190,7 +180,7 @@
       "health": "Health"
     },
     "imageAlt": "Knecht {label} preview",
-    "browserAction": "Preview"
+    "browserAction": "Live"
   },
   "discord": {
     "title": "Knecht Now Has a Discord Server.",
@@ -199,17 +189,17 @@
     "messages": {
       "a": {
         "name": "Samuel",
-        "time": "today 09:12",
+        "time": "09:12",
         "text": "v0.7.0 is out. Jira triggers can now filter by label."
       },
       "b": {
         "name": "Matthias",
-        "time": "today 09:40",
+        "time": "09:40",
         "text": "First security update run across 6 Craft projects is done. All PRs green 🎉"
       },
       "c": {
         "name": "Bruno",
-        "time": "today 10:03",
+        "time": "10:03",
         "text": "Question: can the estimate workflow also run on GitHub issues?"
       }
     }
@@ -221,7 +211,7 @@
     "goal": "The beta is running. Right now we are working on AI settings per project and looking for more beta testers.",
     "status": {
       "done": "Done",
-      "progress": "In progress",
+      "progress": "In Progress",
       "rest": "Planned"
     },
     "prev": "Previous",
@@ -369,16 +359,8 @@
     "title": "Building in Public.",
     "description": "We build Knecht in the open. Each milestone is published here.",
     "all": "See All Updates",
-    "readMore": "Read More",
     "back": "All Updates",
-    "seoDescription": "Building in Public, every milestone of Knecht is documented honestly.",
-    "about": {
-      "label": "What is Knecht?",
-      "newHere": "New here?",
-      "help": "A dashboard on your own server, built for agencies with many DDEV projects. Boots every project as a fully running environment, handles tasks in workflows and delivers finished pull requests with a preview.",
-      "home": "See the Home Page",
-      "beta": "Become a Beta Tester"
-    }
+    "seoDescription": "Building in Public, every milestone of Knecht is documented honestly."
   },
   "cta": {
     "title": "Build Knecht with Us from the Start.",

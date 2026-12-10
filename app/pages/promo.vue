@@ -13,7 +13,7 @@ const replay = () => {
 
 <template>
   <div
-    class="promo fixed inset-0 cursor-pointer select-none overflow-hidden bg-default"
+    class="promo fixed inset-0 cursor-pointer select-none overflow-hidden bg-base"
     @click="replay"
   >
     <div

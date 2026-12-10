@@ -16,3 +16,10 @@ export const useUpdates = () => {
       .order('date', 'DESC')
       .all())
 }
+
+export const useHomeUpdates = () => {
+  const { updates, locale } = useContentCollections()
+
+  return useAsyncData(`home-updates-${locale.value}`, () =>
+    queryCollection(updates.value).order('date', 'DESC').limit(4).all())
+}

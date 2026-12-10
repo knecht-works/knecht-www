@@ -4,6 +4,7 @@
 @source "../../../content/**/*";
 
 @theme inline {
+  --background-color-base: var(--ui-bg-base);
   --color-accent-mint: var(--accent-mint);
   --color-accent-orange: var(--accent-orange);
   --color-accent-violet: var(--accent-violet);
@@ -11,12 +12,6 @@
   --color-accent-jira: var(--accent-jira);
   --color-accent-plane: var(--accent-plane);
   --color-accent-linear: var(--accent-linear);
-  --color-card: oklch(0.17 0 0);
-
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
-
-  --shadow-glow: 0 0 8px currentColor;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -44,14 +39,17 @@
 
   /* Brand accents - taken straight from the logo's embedded hex colors. */
   --accent-mint: #b7f8a2;
-  --accent-orange: #fa7a2c;
   --accent-violet: #fcc46e;
   --accent-ink: #16220f;
   --accent-discord: #5865f2;
-  --accent-jira: #2684ff;
+  --accent-jira: #579dff;
   --accent-plane: #3f76ff;
   --accent-linear: #5e6ad2;
 
+  --accent-orange: #ff7c3a;
+  --primary-bg: #2c3a29;
+  --status-orange-bg: #381808;
+  --status-error: #ff6166;
 
   --container-margin-x: 1rem;
   --text-width: 800px;
@@ -63,10 +61,12 @@
 }
 
 .dark {
-  --ui-bg: var(--ui-color-neutral-950);
-  --ui-bg-muted: oklch(0.142 0 0);
-  --ui-bg-elevated: var(--ui-color-neutral-900);
-  --ui-bg-accented: var(--ui-color-neutral-800);
+  --ui-bg-base: #000000;
+  --ui-bg: oklch(0.142 0 0);
+  --ui-bg-muted: var(--ui-bg);
+  --ui-bg-elevated: #111113;
+  --ui-bg-accented: #232327;
+  --ui-text-toned: var(--ui-text);
   --ui-border: oklch(1 0 0 / 0.09);
   --ui-border-muted: oklch(1 0 0 / 0.06);
   --ui-border-accented: oklch(1 0 0 / 0.16);
@@ -74,6 +74,10 @@
 
 html {
   scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--ui-bg-base);
 }
 
 @utility outside-container {
@@ -152,7 +156,7 @@ html {
 }
 
 @utility pt-default {
-  @apply pt-20 sm:pt-24;
+  @apply pt-20 sm:pt-24 lg:pt-28;
 }
 
 @utility pt-hero {
@@ -163,7 +167,7 @@ h1.mega {
   line-height: 1.05;
   font-size: clamp(2.625rem, 6vw, 3.5rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
 }
 
 h1 {
@@ -180,8 +184,21 @@ h2 {
   letter-spacing: -0.025em;
 }
 
+h2.mega {
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
 h3 {
   font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.title-item {
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.25rem);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.015em;
@@ -208,11 +225,11 @@ picture {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.02) 1px, transparent 1px);
+    linear-gradient(to right, oklch(1 0 0 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.05) 1px, transparent 1px);
   background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 25%, transparent 72%);
-  mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 25%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 70% 0%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 60% at 70% 0%, #000 20%, transparent 75%);
 }
 
 .glow {
@@ -239,32 +256,20 @@ picture {
 }
 
 @keyframes flow-x {
-  0% {
+  from {
     left: 0;
-    opacity: 0;
   }
-  10%,
-  90% {
-    opacity: 1;
-  }
-  100% {
+  to {
     left: 100%;
-    opacity: 0;
   }
 }
 
 @keyframes flow-y {
-  0% {
+  from {
     top: 0;
-    opacity: 0;
   }
-  10%,
-  90% {
-    opacity: 1;
-  }
-  100% {
+  to {
     top: 100%;
-    opacity: 0;
   }
 }
 
@@ -282,7 +287,7 @@ picture {
     color-mix(in oklab, var(--accent-mint) 14%, transparent) 35%,
     transparent 70%
   );
-  opacity: 0.55;
+  opacity: 0.2;
 }
 
 .discord-glow {

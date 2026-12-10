@@ -53,13 +53,13 @@ const allLinkTargets = computed(() =>
 </script>
 
 <template>
-  <footer class="border-t border-default mt-20 lg:mt-24">
+  <footer class="border-t border-default mt-20 sm:mt-24 lg:mt-28">
     <div class="container pt-10 lg:pt-16">
       <div class="col-span-full flex flex-col justify-between gap-12 border-b border-default pb-12 lg:flex-row lg:gap-16">
         <div class="max-w-xs">
           <AppLogo />
 
-          <p class="mt-5 font-mono text-sm leading-relaxed text-dimmed">
+          <p class="mt-3 text-sm/5.5 text-muted">
             {{ $t('footer.tagline1') }}<br>{{ $t('footer.tagline2') }}
           </p>
 
@@ -70,9 +70,9 @@ const allLinkTargets = computed(() =>
           <div
             v-for="column in columns"
             :key="column.heading"
-            class="flex flex-col gap-3"
+            class="flex flex-col gap-2"
           >
-            <span class="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-dimmed">
+            <span class="mb-1 text-sm font-medium text-default">
               {{ column.heading }}
             </span>
             <NuxtLink
@@ -81,7 +81,7 @@ const allLinkTargets = computed(() =>
               :to="link.to"
               :target="link.to.startsWith('http') ? '_blank' : undefined"
               class="text-sm transition-colors"
-              :class="isMostSpecificActive(link.to, allLinkTargets) ? 'text-white' : 'text-muted hover:text-white'"
+              :class="isMostSpecificActive(link.to, allLinkTargets) ? 'text-highlighted' : 'text-muted hover:text-highlighted'"
             >
               {{ link.label }}
             </NuxtLink>
@@ -90,7 +90,7 @@ const allLinkTargets = computed(() =>
       </div>
 
       <div class="col-span-full flex flex-col gap-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-        <span class="order-last inline-flex items-center gap-2 border-t border-default pt-5 font-mono text-xs text-dimmed sm:order-none sm:border-0 sm:pt-0">
+        <span class="order-last inline-flex items-center gap-2 border-t border-default pt-5 text-xs text-dimmed sm:order-none sm:border-0 sm:pt-0">
           {{ $t('footer.copyright', { year }) }}
           <img
             src="/assets/eu-flag.svg"
@@ -113,7 +113,7 @@ const allLinkTargets = computed(() =>
               :aria-label="social.label"
               :target="social.to.startsWith('http') ? '_blank' : undefined"
               rel="noopener noreferrer"
-              class="text-dimmed transition-colors hover:text-white"
+              class="text-dimmed transition-colors hover:text-highlighted"
             >
               <UIcon
                 :name="social.icon"

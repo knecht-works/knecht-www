@@ -16,7 +16,7 @@ useHead(() => ({
   meta: [
     ...localeHead.value.meta ?? [],
     { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-    { key: 'theme-color', name: 'theme-color', content: '#09090b' }
+    { key: 'theme-color', name: 'theme-color', content: '#000000' }
   ]
 }))
 

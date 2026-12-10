@@ -44,7 +44,7 @@ defineOgImage('Knecht', {
     <article class="col-span-full">
       <NuxtLinkLocale
         to="/"
-        class="inline-flex items-center gap-1.5 font-mono text-sm text-muted transition-colors hover:text-primary"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-default transition-colors hover:text-highlighted"
       >
         <UIcon
           name="i-lucide-arrow-left"
