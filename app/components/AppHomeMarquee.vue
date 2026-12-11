@@ -17,7 +17,7 @@ const logos: Logo[] = [
   { name: 'Angelo Keirsebilck', url: 'https://www.angelokeirsebilck.be/', src: '/assets/logos/angelokeirsebilck-logo.svg', width: 544, height: 544 },
   { name: 'Honcho', url: 'https://honcho.agency', src: '/assets/logos/honcho-logo.svg', width: 384, height: 100 },
   { name: 'Fredmansky', url: 'https://fredmansky.at', src: '/assets/logos/fredmansky-logo.svg', width: 100, height: 100 },
-  { name: 'Thanasis Psarros', url: 'https://thanasispsarros.com/', src: '/assets/logos/thanasispsarros-logo.svg', width: 544, height: 544 },
+  { name: 'Thanasis Psarros', url: 'https://thanasispsarros.com/', src: '/assets/logos/thanasispsarros-logo.svg', width: 544, height: 544 }
 ]
 
 // Repeat the short list so one half of the track is wider than the viewport.
