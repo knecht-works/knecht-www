@@ -67,39 +67,54 @@ const copy = computed(() => target.value ? COPY[target.value.locale] : null)
 </script>
 
 <template>
-  <div
-    v-if="target && copy"
-    class="border-b border-default bg-elevated/60"
-  >
-    <div class="container">
-      <div class="col-span-full flex items-center gap-3 py-2.5">
-        <p class="flex flex-1 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center font-mono text-sm">
-          <span class="text-muted">{{ copy.text }}</span>
-          <NuxtLink
-            :to="target.path"
-            class="group inline-flex items-center gap-1.5 text-primary"
+  <Transition name="locale-notice">
+    <div
+      v-if="target && copy"
+      class="grid border-b border-default bg-elevated"
+    >
+      <div class="container overflow-hidden">
+        <div class="col-span-full flex items-center gap-3 py-2.5">
+          <p class="flex flex-1 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-base">
+            <span class="text-muted">{{ copy.text }}</span>
+            <NuxtLink
+              :to="target.path"
+              class="group inline-flex items-center gap-1.5 text-primary"
+              @click="dismissed = true"
+            >
+              {{ copy.action }}
+              <UIcon
+                name="i-lucide-arrow-right"
+                class="size-3.5 transition-transform group-hover:translate-x-0.5"
+              />
+            </NuxtLink>
+          </p>
+
+          <button
+            type="button"
+            :aria-label="copy.close"
+            class="flex shrink-0 cursor-pointer items-center justify-center text-dimmed transition-colors hover:text-highlighted"
             @click="dismissed = true"
           >
-            {{ copy.action }}
             <UIcon
-              name="i-lucide-arrow-right"
-              class="size-3.5 transition-transform group-hover:translate-x-0.5"
+              name="i-lucide-x"
+              class="size-4"
             />
-          </NuxtLink>
-        </p>
-
-        <button
-          type="button"
-          :aria-label="copy.close"
-          class="shrink-0 text-dimmed transition-colors hover:text-highlighted"
-          @click="dismissed = true"
-        >
-          <UIcon
-            name="i-lucide-x"
-            class="size-4"
-          />
-        </button>
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  </Transition>
 </template>
+
+<style scoped>
+.locale-notice-enter-active,
+.locale-notice-leave-active {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.locale-notice-enter-from,
+.locale-notice-leave-to {
+  grid-template-rows: 0fr;
+}
+</style>
