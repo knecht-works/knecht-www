@@ -21,7 +21,7 @@ const logos: Logo[] = [
 ]
 
 // Repeat the short list so one half of the track is wider than the viewport.
-const track = Array.from({ length: 3 }, () => logos).flat()
+const track = Array.from({ length: 2 }, () => logos).flat()
 </script>
 
 <template>
