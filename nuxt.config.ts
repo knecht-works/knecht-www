@@ -111,7 +111,15 @@ export default defineNuxtConfig({
     // Long-lived cache for static assets. Filenames are stable, so bump the name
     // (or add ?v=) when you replace an asset, otherwise returning visitors keep
     // the cached version for up to a year.
-    '/assets/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }
+    '/assets/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    // Nitro's cloudflare-pages preset writes these into the generated _headers file.
+    '/**': {
+      headers: {
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Content-Security-Policy': 'frame-ancestors \'self\'',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+      }
+    }
   },
 
   compatibilityDate: '2025-01-15',
@@ -301,6 +309,13 @@ export default defineNuxtConfig({
     // through them one by one. Queue time counts against this timeout, so the
     // 15 s default fails the build once the site has a few dozen pages.
     security: { renderTimeout: 120_000 }
+  },
+
+  robots: {
+    groups: [
+      // Opt out of AI training crawlers while keeping AI search/assistant crawlers allowed.
+      { userAgent: ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'], disallow: ['/'] }
+    ]
   },
 
   schemaOrg: {

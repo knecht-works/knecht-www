@@ -1,0 +1,4 @@
+Contact: mailto:hallo@knecht.works
+Expires: 2027-12-14T00:00:00.000Z
+Canonical: https://knecht.works/.well-known/security.txt
+Preferred-Languages: en, de

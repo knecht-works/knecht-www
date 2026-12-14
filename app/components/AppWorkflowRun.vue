@@ -36,7 +36,7 @@ const stateOf = (index: number): StepState => {
 const rowClass: Record<StepState, string> = {
   done: 'border-default',
   active: 'border-accented',
-  todo: 'border-transparent opacity-45'
+  todo: 'border-transparent'
 }
 
 const statusTone: Record<StepState, 'primary' | 'orange' | 'neutral'> = {
