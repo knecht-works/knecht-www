@@ -154,21 +154,17 @@ defineOgImage('Knecht', {
         icon="i-lucide-construction"
         color="neutral"
         variant="subtle"
-        title="These docs are new."
         class="lg:mt-8"
-        :ui="{ description: 'text-muted' }"
       >
         <template #description>
-          Expect rough edges. If something is missing or hard to follow, tell us on
+          These docs are new, expect rough edges. If something is missing or hard to follow, tell us on
           <NuxtLink
             :to="DISCORD_URL"
             target="_blank"
-            class="text-primary transition-opacity hover:opacity-70"
           >Discord</NuxtLink>
           or by mail at
           <NuxtLink
             to="mailto:hallo@knecht.works"
-            class="text-primary transition-opacity hover:opacity-70"
           >hallo@knecht.works</NuxtLink>.
         </template>
       </UAlert>
