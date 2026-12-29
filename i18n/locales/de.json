@@ -352,6 +352,14 @@
       "sessionsRework": {
         "title": "Sessions umbauen",
         "text": "Ticket, PR und alle Runs dazu laufen in einer Session, auch ganz ohne Workflow."
+      },
+      "simplifyProjectSetup": {
+        "title": "Projekt-Setup vereinfachen",
+        "text": "Der Agent richtet neue Projekte automatisch ein und prüft die laufende Preview."
+      },
+      "factories": {
+        "title": "Factories",
+        "text": "Workflows lassen sich zu einer Kette verbinden, etwa von Triage bis Fix und Review."
       }
     }
   },
