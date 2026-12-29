@@ -352,6 +352,14 @@
       "sessionsRework": {
         "title": "Sessions Rework",
         "text": "The ticket, the PR and all their runs live in one session, even without a workflow."
+      },
+      "simplifyProjectSetup": {
+        "title": "Simplify Project Setup",
+        "text": "The agent sets up new projects automatically and checks the live preview."
+      },
+      "factories": {
+        "title": "Factories",
+        "text": "Chain workflows together into one flow, from triage to fix and review."
       }
     }
   },
