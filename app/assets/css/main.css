@@ -48,8 +48,13 @@
 
   --accent-orange: #ff7c3a;
   --primary-bg: #2c3a29;
+  --status-info: #60a5fa;
+  --status-info-bg: #1d2736;
+  --status-amber: #f2a20d;
+  --status-amber-bg: #331b00;
   --status-orange-bg: #381808;
   --status-error: #ff6166;
+  --status-error-bg: #3c1618;
 
   --container-margin-x: 1rem;
   --text-width: 800px;
